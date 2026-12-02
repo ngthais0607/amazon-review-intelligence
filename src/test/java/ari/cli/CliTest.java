@@ -149,14 +149,6 @@ class CliTest {
         assertEquals(2, seq.get("maxLength").asInt());
     }
 
-    /** Người B: xóa test này khi đăng ký DataPipeline thật trong META-INF/services. */
-    @Test
-    void missingModuleIsRuntimeError() throws Exception {
-        Path raw = Paths.get("fixtures/reviews_300.jsonl").toAbsolutePath();
-        assertEquals(ExitCode.RUNTIME_ERROR.code, run("profile", "--raw", raw.toString()));
-        assertTrue(stderr().contains("DataPipeline"));
-    }
-
     @Test
     void badConfigOverrideIsBadArguments() {
         assertEquals(ExitCode.BAD_ARGUMENTS.code,

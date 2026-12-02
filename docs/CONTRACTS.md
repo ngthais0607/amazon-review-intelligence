@@ -35,7 +35,8 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 ```
 
 - Đúng tên, đúng thứ tự, `label` đặt cuối. Xuất bằng `ArffSaver`, không tự nối chuỗi.
-- `review_text` = title + text đã làm sạch; giữ nguyên hoa/thường (filter của Weka lowercase).
+- `review_text` = **chỉ trường `text`** đã làm sạch, **không có title**; giữ nguyên hoa/thường (filter của Weka lowercase). Đổi ngày 2026-12-02 sau leakage audit với C: title tự sinh kiểu "Five Stars"/"One Star" lộ rating (13% bản ghi train, khớp nhãn 2,073/2,076). Review chỉ có title (text rỗng) bị loại khỏi CLS.
+- `fixtures/train.arff`/`test.arff` (A sinh) vẫn ghép title + text; chỉ dùng để test schema và pipeline, không phản ánh định nghĩa mới.
 - `text_length` = số token (tách theo khoảng trắng).
 - CLI kiểm schema khi nạp (`ari.io.ArffData`); sai schema là mã thoát 2.
 - Vị trí khi chạy `preprocess`: `<out>/data/train.arff`, `<out>/data/test.arff`, `<out>/data/cls_manifest.json`.
@@ -55,6 +56,10 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 
 `platform_group` ∈ {PlayStation, Xbox, Nintendo, PC, Legacy, Accessories, Other}; E chốt bảng ánh xạ cuối cùng trong `docs/SEQUENCE_DESIGN.md`. Kèm `<out>/data/seq_manifest.json`.
 
+- Mỗi dòng đúng một object, khóa theo thứ tự trên; file sắp theo `user_id` rồi `timestamp` (cùng timestamp thì theo `parent_asin`). Mỗi user có ≥ `data.seqMinReviewsPerUser` review sạch.
+- Chưa cắt theo `sequence.maxEvents`/`minEvents`: việc đó thuộc sequence builder của E.
+- `platform_group` theo bảng E chốt ngày 2026-12-02, ghi ở `data/data_sources.md` mục "platform_group (E chốt)" (chưa có `docs/SEQUENCE_DESIGN.md`), cài ở `ari.data.PlatformMapper`; `seq_manifest.json` ghi `platform_mapping` để biết bảng nào đã dùng.
+
 ## sequences.txt và token_map.csv (E tạo)
 
 - `sequences.txt`: mỗi dòng một user, token số nguyên cách nhau bằng dấu cách, theo thứ tự thời gian. Dòng bắt đầu bằng `#` bị bỏ qua.
@@ -65,6 +70,30 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 ```json
 {"subset": "CLS", "seed": 42, "source": "Video_Games.jsonl", "filters": ["..."], "records_before": 0, "records_after": 0, "created": "ISO-8601"}
 ```
+
+- `records_before`: số dòng không rỗng của file raw. `records_after`: số bản ghi của subset (CLS: train + test; SEQ: số dòng `seq_reviews.jsonl`).
+- `filters`: mỗi bước lọc kèm số bản ghi bị loại hoặc giữ lại (audit). Cleaning chung cho hai subset, theo thứ tự, mỗi bản ghi chỉ tính vào lý do đầu tiên: JSON hỏng → thiếu/sai `rating` ∈ [1,5], `user_id`, `parent_asin`, `timestamp`, `verified_purchase` → timestamp ngoài [1996-01-01, 2024-01-01) UTC → title + text rỗng sau làm sạch → trùng `user_id + parent_asin + timestamp` (giữ bản đầu).
+- Khóa thêm (chỉ để đọc, không module nào phụ thuộc): CLS có `train_records`, `test_records`, `label_counts`; SEQ có `users`, `metadata_source`, `metadata_products`, `platform_mapping`, `platform_group_counts`.
+- Làm sạch `review_text`: bỏ thẻ `<br>`, giải mã entity HTML (`&#34;`, `&quot;`, `&amp;`...), gộp khoảng trắng. CLS lấy mẫu **phân tầng theo nhãn** `data.clsSize` bản ghi sạch có text khác rỗng (hạn mức mỗi nhãn = tỷ lệ nhãn thật, reservoir riêng mỗi nhãn), tách train/test phân tầng theo nhãn với `data.testRatio`. Cùng `seed` và cùng file raw cho ra file giống hệt từng byte.
+
+## data_profile.json (B, lệnh `profile`)
+
+`<out>/data/data_profile.json`, lượt đọc streaming đầu tiên trên file raw (`.jsonl` hoặc `.jsonl.gz`, nhận dạng gzip bằng magic bytes). Chỉ để EDA và report; không module nào khác đọc file này.
+
+| Khóa | Nội dung |
+| --- | --- |
+| `source`, `created` | Tên file raw (không có đường dẫn), thời điểm ISO-8601 |
+| `read` | `totalLines`, `validJsonRecords`, `malformedRecords` (JSON hỏng, bỏ qua), `emptyLines`, `invalidRecords` (JSON hợp lệ nhưng không phải object). Tổng bốn khóa sau = `totalLines` |
+| `records` | Số object được thống kê (= `read.validJsonRecords`) |
+| `fields.<tên>` | `expectedType`, `present`, `missing` (thiếu hoặc null), `wrongType` cho 10 trường review |
+| `rating` | `distribution` (giá trị trong [1,5] → số bản ghi), `invalid` |
+| `label` | `Positive`, `NonPositive` theo mục "Nhãn" |
+| `reviewTextTokens` | Số token của `text` đã làm sạch (không title), cùng định nghĩa `text_length`: `min`, `max`, `mean`, `p50`, `p90`, `p99`; `emptyTitleAndText` đếm bản ghi rỗng cả title lẫn text |
+| `timestamp` | `min`, `max`, `minIso`, `maxIso`, `outOfRange1996to2023`, `byYear` |
+| `users` | `distinct`, `maxReviewsPerUser`, `reviewsPerUser` (1..50 và `>50`), `withAtLeastMinReviews` (`minReviews` = `data.seqMinReviewsPerUser`, `users`, `reviews`). Đếm qua hash 64-bit của `user_id` |
+| `duplicates` | `records`: số bản ghi trùng khóa `user_id + parent_asin + timestamp` với một bản ghi trước đó |
+
+Dòng JSON hỏng được ghi vào `<out>/logs/run.log` (số dòng, cột, loại lỗi; không ghi nội dung review). Lỗi mức file (không có, không có quyền, gzip hỏng/cụt) → mã 2.
 
 ## Config (A → tất cả)
 

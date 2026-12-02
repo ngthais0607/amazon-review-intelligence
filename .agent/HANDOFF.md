@@ -1,16 +1,20 @@
 # HANDOFF.md — Bàn giao cho phiên sau
 
-Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `SessionStart` in file này vào đầu phiên. Cập nhật lần cuối: 2026-12-01.
+Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `SessionStart` in file này vào đầu phiên. Cập nhật lần cuối: 2026-12-02.
 
 ## Người C — Nhánh chung TaskC-An
 
-`TaskC-An` đã gộp pipeline (C-01), ZeroR (C-02) và J48 (C-03). Harness qua 41 test cùng các lượt chạy fixture từ jar. Tách các feature tiếp theo của C từ nhánh này.
+`TaskC-An` chứa pipeline (C-01), ZeroR (C-02), J48 (C-03) và bản bàn giao mới của B (`5c51b8c`). Bản gộp báo `VERIFY OK` và `GUARD OK`: 85 test qua, 1 bỏ qua. Tách các feature tiếp theo của C từ nhánh này.
 
-Khi có `train.arff` thật của B và `Evaluator` của D, tiếp tục EXP-02/03/06, kiểm tra rò rỉ cùng B và bàn giao cấu hình J48 được chọn để D chạy đánh giá cuối. Xem bằng chứng ở `PROGRESS.md` và trạng thái ở `TASKS.md`.
+Dùng `output/data/train.arff` và `output/data/test.arff` bản B-9/B-10 (`e777459d…`, `fe3783dc…`). Cả hai dùng nội dung review và đã xác minh checksum. Các kết quả chạy trên ARFF có title trước đây hết hiệu lực. Ghi đầu ra thí nghiệm của C vào thư mục riêng qua `--out` để giữ bộ dữ liệu bàn giao của B.
+
+Khi D bàn giao `Evaluator`, kiểm tra pipeline fit trong từng fold rồi chạy lại EXP-02/03/06. Bàn giao cấu hình J48 được chọn để D chạy đánh giá cuối. Xem bằng chứng ở `PROGRESS.md` và trạng thái ở `TASKS.md`.
 
 ## Bàn giao Task A
 
-Khung CLI, cấu hình, IO và đóng gói của A đã xác minh ở commit nền. Trên `TaskC-An`, J48 chạy được qua `train` và `predict`. Lệnh `run` còn chờ `Evaluator`, `profile` chờ module của B và `mine` chờ module của E.
+Khung CLI, cấu hình, IO và đóng gói của A đã xác minh ở commit nền. Trên `TaskC-An`, J48 chạy được qua `train` và `predict`. Lệnh `profile` đã chạy với module của B. Lệnh `run` còn chờ `Evaluator` và lệnh `mine` còn chờ module của E.
+
+**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** Task B xong phần code và report: `ari.data` (`profile`, `preprocess`, 80 test), dữ liệu thật ở `output/data/` (checksum trong `data/data_sources.md`), report `docs/report/B_data.md` + hình `docs/report/figures/` (sinh lại bằng `scripts/eda_charts.py`, cần matplotlib). Còn treo: E chốt `Xbox 360 Kinect` (37 review, đang Other); `output/` đang bị commit (commit `1b6c80f`, trái Tầng 3, chờ người dùng/nhóm quyết); A ghép report. Xem `TASKS.md`.
 
 ## Làm gì tiếp (theo thứ tự)
 
@@ -21,7 +25,6 @@ Khung CLI, cấu hình, IO và đóng gói của A đã xác minh ở commit n�
 
 - `git init`, commit đầu, nhánh `develop`, push.
 - Gửi `docs/CONTRACTS.md` cho nhóm.
-- Xóa `CliTest.missingModuleIsRuntimeError` khi B đăng ký `DataPipeline` (agent được phép làm ngoại lệ này khi điều kiện thỏa).
 
 ## Lỗi và rủi ro tồn đọng
 
@@ -45,4 +48,4 @@ Khung CLI, cấu hình, IO và đóng gói của A đã xác minh ở commit n�
 bash scripts/verify.sh
 python scripts/test_guard.py
 ```
-Kỳ vọng hiện tại: `VERIFY OK` (35 test, `run`/`mine`/`profile` mã 3 do thiếu module) và `GUARD OK`. Khác đi nghĩa là tài liệu đã cũ hoặc B–E đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.
+Kỳ vọng hiện tại: `VERIFY OK` (80 test trên nhánh TaskB-Hann, `profile` mã 0; 35 test và `profile` mã 3 nếu chưa gộp `ari.data`; `run`/`mine` mã 3 do thiếu module) và `GUARD OK`. Khác đi nghĩa là tài liệu đã cũ hoặc B–E đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.

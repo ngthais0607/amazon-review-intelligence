@@ -11,7 +11,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | C-01 | Pipeline text → feature và đăng ký `PipelineFactory` | Xong (đã xác minh) | `bash scripts/verify.sh`, 37 test qua, gồm `TextPipelineFactoryTest` trên fixture |
 | C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | `ZeroRBaselineTest` và lệnh chạy từ jar qua, 10-fold trên 236 dòng |
 | C-03 | J48, lưu/nạp `DECISIONTREE`, chạy CLI và viết phần phương pháp | Xong (đã xác minh) | `J48ClassifierTest`, `train`/`predict` từ jar, 59/59 dự đoán fixture giống nhau sau khi nạp |
-| C-04 | EXP-02/03/06 và đánh giá chính thức | Bị chặn | Chờ ARFF thật của B và `Evaluator` của D |
+| C-04 | EXP-02/03/06 và đánh giá chính thức | Bị chặn | ARFF bỏ title của B đã khớp checksum và audit trên `TaskC-An`; chờ `Evaluator` của D. Các điểm số từ ARFF cũ hết hiệu lực. |
 
 ## Day 1 — Khung
 
@@ -34,7 +34,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
 | A-12 | **Lỗi (đã sửa):** `Cli.mine` ghi đè `sequence.minSupport`/`maxLength` sau khi `RunLog.start` đã ghi `config.used.json` | Xong (đã xác minh) | Sửa: `Cli.applyMineOverrides` gọi trong `execute()` trước `log.start`. Test mới `CliTest.mineWritesEffectiveOverridesToConfigUsed`. Bằng chứng: V1 + S (35 test, 0 lỗi) ngày 2026-12-01 |
-| A-13 | Xóa `CliTest.missingModuleIsRuntimeError` | Bị chặn | Chờ B đăng ký `DataPipeline`. Ngoại lệ duy nhất cho phép xóa test |
+| A-13 | Xóa `CliTest.missingModuleIsRuntimeError` | Xong (đã xác minh) | B xóa khi đăng ký `AmazonDataPipeline` (B-3, nhánh TaskB-Hann); thay bằng `AmazonDataPipelineTest.cliProfileUsesRegisteredPipeline` |
 | A-14 | Kiểm `CliTest` khi C, D, E có module thật cùng module giả | Bị chặn | Chờ C, D, E. `Modules` lấy cài đặt đầu tiên; nếu cần, cho chọn theo system property (cần hỏi vì là đổi hành vi `ari.core`) |
 
 ## Day 2 — Gộp M1
@@ -43,7 +43,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | --- | --- | --- | --- |
 | A-20 | `run --train fixtures/train.arff --test fixtures/test.arff` bằng module thật | Bị chặn | Hiện thoát mã 3 `No Evaluator implementation yet` (V1) |
 | A-21 | `mine` bằng module thật (E) | Bị chặn | Hiện mã 3 `No SequenceMiner implementation yet` (V1) |
-| A-22 | `profile`/`preprocess` bằng module thật (B) | Bị chặn | Hiện mã 3 `No DataPipeline implementation yet` (V1) |
+| A-22 | `profile`/`preprocess` bằng module thật (B) | Xong (đã xác minh) | Cả hai mã 0 qua CLI (B-3, B-4; `PreprocessorTest.cliPreprocessWritesAllContractFiles`) |
 | A-23 | Test robustness CLI nếu gộp phát sinh lỗi | Chưa làm | Tùy kết quả A-20..22 |
 
 ## Day 3 — Đóng gói, freeze M2
@@ -64,3 +64,19 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | A-41 | Clean-room test trên máy khác (Java đúng máy chấm) | Chưa làm | Chưa kiểm jar với Java 11 thật; máy này chỉ có JDK 21 |
 | A-42 | ZIP `MemberIDs_Names/` (không file raw) | Chưa làm | |
 | A-43 | Mock demo, nộp | Chưa làm | |
+
+## Task B (máy B, nhánh TaskB-Hann)
+
+| ID | Việc | Trạng thái | Ghi chú |
+| --- | --- | --- | --- |
+| B-1 | Kiểm tra dataset Video_Games, `data/data_sources.md` | Xong (đã xác minh) | Commit `6180b60` |
+| B-2 | `ari.data.JsonlReader`: đọc streaming `.jsonl`/`.jsonl.gz`, nhận dạng gzip bằng magic bytes, đếm và bỏ qua dòng hỏng | Xong (đã xác minh) | `JsonlReaderTest` 17/17; `verify.sh` → `VERIFY OK`, tổng 52 test (2026-12-02) |
+| B-3 | `DataPipeline.profile` (`AmazonDataPipeline` + `DataProfiler` + `LongIntCounter`), đăng ký ServiceLoader, xóa `CliTest.missingModuleIsRuntimeError` | Xong (đã xác minh) | 60 test, 0 lỗi; `verify.sh` → `VERIFY OK`, `profile` mã 0; dữ liệu thật 4,624,615 dòng trong 21 s, chạy được `-Xmx256m` (2026-12-02) |
+| B-4 | `DataPipeline.preprocess`: cleaning, subset CLS (ARFF) + SEQ, manifest | Xong (đã xác minh) | 76 test, 0 lỗi (CLS khớp từng dòng với fixture Python); `VERIFY OK`; dữ liệu thật 60 s, `-Xmx512m`, chạy lại giống hệt từng byte, ARFF qua `ArffData.load` (2026-12-02) |
+| B-5 | Áp bảng `platform_group` của E vào `PlatformMapper`, sinh lại SEQ | Xong (đã xác minh) | 76 test; `VERIFY OK`; dữ liệu thật: phân bố 7 nhóm khớp chính xác Python, user/review/thứ tự không đổi, ARFF giữ checksum (2026-12-02). Còn hỏi E về `Xbox 360 Kinect` (37 review) |
+| B-6 | Sinh `train.arff`/`test.arff` thật cho C, D (mốc gộp 1) | Xong (đã xác minh) | `output/data/` sinh 2026-12-02; SHA-256 trùng lần chạy trước, ghi trong `data/data_sources.md`. Người dùng đã gửi `train.arff`/`test.arff` cho C, D (2026-12-02) |
+| B-7 | Phần report của B + EDA charts | Xong (đã xác minh) | `docs/report/B_data.md` + 4 hình `docs/report/figures/fig_b1..b4` (đã mở xem từng hình); sinh bằng `scripts/eda_charts.py` từ `output/data`; số liệu trong report đối chiếu lại bằng Python |
+| B-9 | Leakage: bỏ title khỏi `review_text` của CLS (title tự sinh "Five Stars" lộ rating) | Xong (đã xác minh) | C đồng ý 2026-12-02. 80 test; `VERIFY OK`; dữ liệu thật: dòng bắt đầu "N Stars" train 2,076 → 0; ARFF sinh lại 2 lần giống hệt; SEQ không đổi. `CONTRACTS.md` cập nhật. Cần gửi lại ARFF cho C, D |
+| B-10 | Lấy mẫu CLS 20k phân tầng chính xác theo nhãn | Xong (đã xác minh) | Reservoir riêng mỗi nhãn, hạn mức theo tỷ lệ thật: 14,902 / 5,098 (khớp 20000 × 3,403,192 / 4,567,398) |
+| B-8 | Ai tạo `sequences.txt`/`token_map.csv` | Xong | Nhóm trả lời: E tạo (khớp `CONTRACTS.md`); đã sửa `.agent/PLAN.md` |
+| B-11 | Đối chiếu `SEQUENCE_DESIGN.md` của E (mục 3.2) với bảng `platform_group` đang cài | Xong (đã xác minh) | Bản nháp đầu ngược bảng đã cài (theo nháp: Legacy 45.2%, Accessories 22.9%, 66% review SEQ đổi nhóm); E giữ bảng đã cài và gửi lại file với 3.2 khớp từng luật (2026-12-02). Không đổi code/dữ liệu. Còn `Xbox 360 Kinect` (37 review) E chưa chốt |

@@ -25,8 +25,8 @@ Kế hoạch 4 ngày, 5 người. Nguồn: Master Plan v1.1, Thiết kế kỹ t
 | R4 | Mã thoát 0/1/2/3, thông báo nêu rõ file và thuộc tính | A | CliTest, ArffDataTest | Xong |
 | R5 | Config JSON đọc bằng Jackson, cờ dòng lệnh ghi đè, ghi config thực dùng | A | ConfigLoaderTest | Xong |
 | R6 | Fat jar chạy trên máy không có Maven; khóa phiên bản Weka trong pom.xml | A | `mvn package`, clean-room test Day 4 | pom xong, chưa clean-room |
-| R7 | Lọc 2 lượt trực tiếp từ raw (không 5-core); audit log; hai subset CLS/SEQ + manifest | B | — | Chưa làm |
-| R8 | ARFF đúng contract, xuất bằng ArffSaver | B | `ArffData.load` | Chưa làm |
+| R7 | Lọc 2 lượt trực tiếp từ raw (không 5-core); audit log; hai subset CLS/SEQ + manifest | B | `PreprocessorTest`; chạy thật trên Video_Games | Xong (`platform_group` chờ E chốt) |
+| R8 | ARFF đúng contract, xuất bằng ArffSaver | B | `ArffData.load`; khớp từng dòng với fixture Python | Xong |
 | R9 | Vector hóa text bên trong FilteredClassifier (StringToWordVector → InfoGain/Ranker → ClassBalancer tùy chọn) | C | — | Chưa làm |
 | R10 | J48 (EXP-02, EXP-03), lưu/nạp model khớp 100% dự đoán | C | — | Chưa làm |
 | R11 | Random Forest (EXP-04, EXP-05), lưu/nạp model | D | — | Chưa làm |

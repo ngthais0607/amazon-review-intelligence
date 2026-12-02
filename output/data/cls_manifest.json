@@ -1,0 +1,21 @@
+{
+  "subset" : "CLS",
+  "seed" : 42,
+  "source" : "Video_Games.jsonl.gz",
+  "filters" : [ "skip malformed or non-object JSON lines: 0", "drop records with missing or invalid rating/user_id/parent_asin/timestamp/verified_purchase: 0", "drop timestamp outside [1996-01-01, 2024-01-01) UTC: 0", "drop empty title + text after cleaning: 0", "drop duplicate user_id + parent_asin + timestamp (keep first occurrence): 53653", "review_text uses text only, title dropped (auto titles like 'Five Stars' leak the rating); drop records whose cleaned text is empty (CLS only): 3564", "stratified random sample by label (reservoir per label, seed=42), data.clsSize=20000 from 3403192 Positive + 1164206 NonPositive: 14902 Positive + 5098 NonPositive", "stratified train/test split by label, data.testRatio=0.2: train 16000, test 4000" ],
+  "records_before" : 4624615,
+  "records_after" : 20000,
+  "created" : "2026-12-02T10:23:04.876905Z",
+  "train_records" : 16000,
+  "test_records" : 4000,
+  "label_counts" : {
+    "train" : {
+      "Positive" : 11922,
+      "NonPositive" : 4078
+    },
+    "test" : {
+      "Positive" : 2980,
+      "NonPositive" : 1020
+    }
+  }
+}

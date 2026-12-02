@@ -36,10 +36,10 @@ Nguồn: Master Plan v1.1 và doc "Phân công 5 người" (tóm tắt trong `CL
 
 | Người | Giao cho A | Điểm nối |
 | --- | --- | --- |
-| B | `DataPipeline`, `train.arff`/`test.arff`, `sequences.txt`, `token_map.csv`, manifest | `ari.core.DataPipeline`; schema ARFF trong `CONTRACTS.md` |
+| B | `DataPipeline`, `train.arff`/`test.arff`, `seq_reviews.jsonl`, manifest, phần report dữ liệu (`docs/report/B_data.md`) | `ari.core.DataPipeline`; schema ARFF và subset SEQ trong `CONTRACTS.md` |
 | C | `PipelineFactory`, J48 `ReviewClassifier` (`DECISIONTREE`) | `ari.core.PipelineFactory`, `ReviewClassifier` |
 | D | RF `ReviewClassifier` (`RANDOMFOREST`), `Evaluator` | `ari.core.Evaluator`, `EvalResult` (tên cột metric) |
-| E | `SequenceMiner` (PrefixSpan + baseline xáo trộn) | `ari.core.SequenceMiner`, `Pattern` |
+| E | `SequenceMiner` (PrefixSpan + baseline xáo trộn), `sequences.txt`, `token_map.csv` (từ `seq_reviews.jsonl` của B; nhóm chốt 2026-12-02) | `ari.core.SequenceMiner`, `Pattern` |
 
 Mỗi người thêm một dòng vào `META-INF/services/ari.core.<Interface>`; A không sửa `Cli.java`.
 

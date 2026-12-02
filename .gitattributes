@@ -1,0 +1,4 @@
+# Dữ liệu đã xử lý của B: giữ nguyên từng byte (LF) trên mọi máy để SHA-256
+# khớp với data/data_sources.md. Không có dòng này, Git trên Windows
+# (core.autocrlf=true) đổi sang CRLF khi checkout và checksum lệch. Xem D-015.
+output/data/** -text

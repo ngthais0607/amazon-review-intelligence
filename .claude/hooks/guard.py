@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
 """Hook PreToolUse: thuc thi 3 tang quy tac trong .claude/rules/agent-workflow.md.
 
-  deny  (Tang 3): git ghi, sua code cua nguoi B-E.
+  deny  (Tang 3): git ghi, sua code cua nguoi khac.
   ask   (Tang 3 can nguoi dong y): sua ari.core, pom.xml, .claude/ (chinh harness).
   allow (Tang 2): moi thu con lai.
+
+Vai tro nguoi dung lay tu bien moi truong ARI_ROLE (A-E, mac dinh A). Package cua chinh
+vai tro do duoc sua; package cua nguoi khac bi chan. Moi may dat ARI_ROLE trong
+.claude/settings.local.json (khong commit), vi du: ARI_ROLE=B python3 .../guard.py
 
 Doc JSON tu stdin (tool_name, tool_input). Chan bang exit 2 + stderr; hoi bang JSON
 permissionDecision "ask". Loi cua chinh hook khong duoc phep chan cong viec: moi ngoai le
 deu cho qua (exit 0).
 """
 import json
+import os
 import re
 import sys
+
+# Vai tro cua nguoi dang dung may nay; package cua vai tro nay khong bi chan.
+ROLE = (os.environ.get("ARI_ROLE") or "A").strip().upper()
 
 # Package cua nguoi khac (CLAUDE.md, bang "Nguoi / Phan / Package").
 OTHER_OWNERS = {
@@ -62,6 +70,8 @@ def check_command(command):
 def check_path(path):
     p = path.replace("\\", "/").lower()
     for marker, owner in OTHER_OWNERS.items():
+        if owner == ROLE:
+            continue
         if "src/main/java/" + marker in p or "src/test/java/" + marker in p:
             deny("TANG 3: " + path + " thuoc code cua nguoi " + owner + ". "
                  "Khong tu sua; hay bao loi cho nguoi " + owner + ". "
