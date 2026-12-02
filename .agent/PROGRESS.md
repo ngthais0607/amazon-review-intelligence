@@ -18,6 +18,24 @@ Chưa xác minh: chạy với Java 11 thật; PR #3 (J48); `run`/`mine` bằng m
 
 ## Nhật ký phiên
 
+### 2026-12-02 — Chạy lại J48 trên ARFF B-9/B-10
+
+Đo lại bằng Weka 3.8.6 vì `dev` chưa có `Evaluator` của D. Hai ARFF đã bỏ title khớp checksum của B (`e777459d…` / `fe3783dc…`). Seed 42, nhãn Positive khoảng 74,5%. Các điểm số từ ARFF cũ hết hiệu lực.
+
+- EXP-01 ZeroR 10-fold trên train mới: macro-F1 0,4270, accuracy 74,51%.
+- EXP-02 J48 mặc định 10-fold: macro-F1 0,7277, accuracy 80,82%.
+- EXP-03 thử 9 cấu hình bằng 3-fold trên train. Chọn `confidenceFactor=0.25`, `minNumObj=2` theo macro-F1 0,7235. Cấu hình trùng mặc định nên dùng lại kết quả EXP-02 cho 10-fold cuối.
+- EXP-06 cùng 10-fold: bộ đầy đủ macro-F1 0,7277, chỉ text 0,7279.
+- Holdout đúng một lượt trên 4.000 review: macro-F1 0,7236, accuracy 80,30%, F1 Positive 0,8717, F1 NonPositive 0,5754. Fit model trên toàn bộ train trong 109,49 giây và dự đoán holdout trong 0,208 giây.
+- `ReviewClassifier.save` ghi `output/models/DECISIONTREE`. CSV local nằm ở `output/c-j48-body-only/` và đã đối chiếu lại macro-F1, accuracy và confusion matrix từ đủ 4.000 dự đoán. D có thể dùng cấu hình và checksum trên để đối chiếu khi tích hợp `Evaluator`.
+
+
+### 2026-12-02 — Đồng bộ PR #3 của C với dev
+
+Gộp `dev` vào head PR #3 và giải xung đột trong `.agent/{HANDOFF,PROGRESS,TASKS}.md`, giữ nội dung của A và B. PR nhắm `dev`. Cập nhật phương pháp J48 theo ARFF B-9/B-10 không có title, lấy macro-F1 làm chỉ số chính và lưu toàn bộ pipeline qua `ReviewClassifier.save`.
+
+`bash scripts/verify.sh` báo `VERIFY OK`: 85 test qua, 1 bỏ qua có chủ đích trên Windows. `python scripts/test_guard.py` báo `GUARD OK`. ServiceLoader có J48; dev hiện chưa có RF hoặc `Evaluator` của D. Khi gộp RF, file service dùng chung giữ cả hai provider.
+
 ### 2026-12-02 (tiếp 2) — Rà `dev` cho C, D, E; sửa line ending dữ liệu (A-28)
 
 Đã làm:

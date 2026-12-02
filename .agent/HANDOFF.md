@@ -6,14 +6,14 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`** (tách từ `main` ở `511213a`). `main` có PR #1, #2 của C. Nhánh `TaskB-Hann` của B **đã gộp vào `dev`** (`5de53b7`, đã push): `VERIFY OK`, 84 test, 0 lỗi, 1 bỏ qua có chủ đích (A-25). Số liệu: `PROGRESS.md`; từng việc: `TASKS.md`.
 
-Module thật trên cây đã gộp: `PipelineFactory` (C, `TextPipelineFactory`), `DataPipeline` (B, `AmazonDataPipeline`: `profile` và `preprocess` mã 0). Chưa có: `ReviewClassifier` (C, PR #3 Draft), `Evaluator`, RF (D), `SequenceMiner` (E). Vì vậy `run`/`mine` vẫn mã 3.
+Module thật trên cây đã gộp: `PipelineFactory` (C, `TextPipelineFactory`), `DataPipeline` (B, `AmazonDataPipeline`: `profile` và `preprocess` mã 0). PR #3 đăng ký `ReviewClassifier` cho J48. Các module còn thiếu trên bản tích hợp PR là `Evaluator`, RF (D) và `SequenceMiner` (E). Vì vậy `run`/`mine` vẫn mã 3.
 
 Dữ liệu thật của B nằm ở `output/data/` và **được commit** (người dùng quyết giữ, D-014), checksum trong `data/data_sources.md`. Report của B: `docs/report/B_data.md` + `docs/report/figures/`.
 
 ## Làm gì tiếp (theo thứ tự)
 
 1. Hai khoảng trống phát hiện khi rà `dev`: A-26 (`shuffle_ratio` không có đường điền), A-27 (chưa có gì dựng `sequences.txt`). Cần người dùng quyết, bàn với E. A-28 (CRLF) đã sửa bằng `.gitattributes`, chờ commit.
-2. **PR #3 (J48):** nên đổi đích PR sang `dev`. Khi gộp, chạy `bash scripts/verify.sh`. Việc chính là A-14: `Modules.classifier` lấy cài đặt **đầu tiên** trong ServiceLoader; `target/classes` (module thật) thường đứng trước `target/test-classes` (module giả), nên `CliTest` có thể chạy J48 thật. Kiểm test còn đúng và còn nhanh không.
+2. **PR #3 (J48):** đích là `dev`. Đã đồng bộ và chạy `bash scripts/verify.sh` với J48 thật: 85 test qua, 1 bỏ qua trên Windows. Việc chính là A-14: `Modules.classifier` lấy cài đặt **đầu tiên** trong ServiceLoader; `target/classes` (module thật) thường đứng trước `target/test-classes` (module giả), nên `CliTest` có thể chạy J48 thật. Kiểm test còn đúng và còn nhanh không.
 3. Nhắc C, D dùng ARFF mới của B (đã bỏ title khỏi `review_text`, B-9); số liệu thí nghiệm cũ trên ARFF cũ không dùng được.
 4. Chờ D, E. Khi có code: `verify.sh`, đối chiếu `META-INF/services`, rồi A-14, A-20, A-21.
 5. Day 3–4: xem `.agent/PLAN.md`. A-32 (`data_sources.md`) phần lớn B đã viết ở `data/data_sources.md`; A chỉ cần rà lại.
@@ -21,7 +21,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (ng�
 ## Việc của người dùng (agent không làm được)
 
 - Gửi lưu ý cho C, D, E (bản tóm tắt trong tin nhắn phiên 2026-12-02): dùng `dev` làm gốc, ARFF mới, file service `ReviewClassifier` dùng chung C/D, không commit `output/logs`, `output/models`, `output/classification`.
-- Nhắc C bỏ Draft ở PR #3, đổi đích sang `dev`; gửi ảnh tab Files changed cho agent xem trước khi gộp.
+- Rà tab Files changed của PR #3 trước khi gộp vào `dev`.
 - Gửi `docs/CONTRACTS.md` cho nhóm (A-09); lưu ý mục ARFF đã đổi (bỏ title) và mục `data_profile.json` mới.
 - Nhắc E chốt `Xbox 360 Kinect` (37 review, đang vào `Other`) và viết `docs/SEQUENCE_DESIGN.md` (CONTRACTS còn nhắc file này).
 - Nhắc C, B: ghi việc của mình vào `TASKS.md`/`PROGRESS.md` theo mục riêng, không chèn giữa bảng của A (B đã làm đúng).
@@ -29,6 +29,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (ng�
 ## Việc của Người C (để người ghép biết)
 
 - C-01 pipeline và C-02 ZeroR đã gộp vào `main` và đã xác minh. Lệnh chạy ZeroR: `java -cp target/datamining.jar ari.classify.j48.ZeroRBaseline fixtures/train.arff`.
+- Phần J48 dùng cặp ARFF B-9/B-10 đã bỏ title. Chọn cấu hình theo macro-F1. Khi gộp RF, giữ cả hai dòng đăng ký J48 và RF trong `META-INF/services/ari.core.ReviewClassifier`.
 - `ZeroRBaseline.main` dùng `new AppConfig()` (mặc định), không đọc `config/config.json`; `--set`, `--seed` không có tác dụng với nó.
 - `TextPipelineFactory` ép `config.seed` từ `long` sang `int` khi `setSeed`; chỉ cần để ý nếu seed lớn.
 

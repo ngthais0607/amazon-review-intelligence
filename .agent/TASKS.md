@@ -34,7 +34,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | --- | --- | --- | --- |
 | C-01 | Pipeline text → feature, đăng ký `PipelineFactory` | Xong (đã xác minh) | PR #2 đã gộp vào `main`; `TextPipelineFactoryTest` 2 test; V1, S (39 test) 2026-12-02 |
 | C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | PR #1 đã gộp; `ZeroRBaselineTest` 2 test; chạy lại lệnh jar: accuracy 73,31%, macro-F1 0,4230 (2026-12-02) |
-| C-03 | J48 và lưu/nạp `DECISIONTREE` | Chưa làm (trên `main`) | PR #3 đang là Draft, chưa gộp; chưa đăng ký `ReviewClassifier` |
+| C-03 | J48 và lưu/nạp `DECISIONTREE` | Xong (đã xác minh trên PR #3) | PR nhắm `dev`, đăng ký `J48Classifier`, `VERIFY OK`, 85 test qua và 1 bỏ qua trên Windows |
 
 ## Day 2 — Gộp M1
 
