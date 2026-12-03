@@ -18,6 +18,12 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-03 — Người B: B-12, hình EDA tiếng Anh cho report cuối
+
+Bản nháp report cuối (tiếng Anh, A ghép) giao B vẽ lại Hình 1, 2, 4, 5 với nhãn tiếng Anh. Sửa `scripts/eda_charts.py`: tiêu đề, nhãn trục, chú giải, tên thanh ("All data", "Train", "Test") sang tiếng Anh; tiêu đề B2 lấy số review từ dữ liệu thay vì gõ cứng; nhãn trục B3 ghi "before capping at 50 events" thay vì nhắc khóa config. Comment vẫn tiếng Việt. Sinh lại cả 4 hình từ `output/data` (matplotlib 3.9.4 trong venv tạm của phiên), mở xem từng hình: không đè chữ, không còn tiếng Việt. Số in ra giống hệt phiên 2026-12-02 và khớp report. Không đổi code Java, dữ liệu hay checksum.
+
+Ánh xạ hình trong report cuối: Hình 1 = `fig_b1_rating_label.png`, Hình 2 = `fig_b2_text_length.png`, Hình 4 = `fig_b3_sequence_length.png`, Hình 5 = `fig_b4_platform_group.png`. A cần chèn lại ảnh vào bản report.
+
 ### 2026-12-02 (tiếp 8) — Người B: B-11, đối chiếu `SEQUENCE_DESIGN.md` của E
 
 Bản nháp đầu của E (mục 3.2: Legacy, Accessories ưu tiên trước platform, so chuỗi con ở mọi cấp) ngược bảng đã cài. Đo trên SEQ thật: theo nháp thì Legacy 45.2%, Accessories 22.9%, 29,468/44,375 review đổi nhóm. Người dùng hỏi lại E; E giữ bảng đã cài, gửi lại file với 3.2 khớp từng luật. Không đổi code, dữ liệu, checksum.

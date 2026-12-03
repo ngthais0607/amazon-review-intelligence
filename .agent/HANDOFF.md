@@ -6,7 +6,7 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh** (35 test qua, jar chạy, mã thoát đúng). Mọi lệnh cần module của B–E vẫn dừng ở mã 3 vì B–E chưa có code. Số liệu và bằng chứng: `PROGRESS.md`; từng việc: `TASKS.md`.
 
-**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** Task B xong phần code và report: `ari.data` (`profile`, `preprocess`, 80 test), dữ liệu thật ở `output/data/` (checksum trong `data/data_sources.md`), report `docs/report/B_data.md` + hình `docs/report/figures/` (sinh lại bằng `scripts/eda_charts.py`, cần matplotlib). Còn treo: E chốt `Xbox 360 Kinect` (37 review, đang Other); `output/` đang bị commit (commit `1b6c80f`, trái Tầng 3, chờ người dùng/nhóm quyết); A ghép report. Xem `TASKS.md`.
+**Máy B (`ARI_ROLE=B`, nhánh TaskB-Hann), 2026-12-02:** Task B xong phần code và report: `ari.data` (`profile`, `preprocess`, 80 test), dữ liệu thật ở `output/data/` (checksum trong `data/data_sources.md`), report `docs/report/B_data.md` + hình `docs/report/figures/` (sinh lại bằng `scripts/eda_charts.py`, cần matplotlib). 2026-12-03 (B-12): 4 hình EDA đã vẽ lại bằng tiếng Anh cho report cuối (Hình 1, 2, 4, 5 = `fig_b1..b4`); A chèn lại ảnh. Còn treo: E chốt `Xbox 360 Kinect` (37 review, đang Other); `output/` đang bị commit (commit `1b6c80f`, trái Tầng 3, chờ người dùng/nhóm quyết); A ghép report. Xem `TASKS.md`.
 
 ## Làm gì tiếp (theo thứ tự)
 
