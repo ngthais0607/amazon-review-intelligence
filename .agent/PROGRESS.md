@@ -2,7 +2,7 @@
 
 Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** phần Nhật ký phiên. Việc cụ thể và trạng thái từng việc: `TASKS.md`.
 
-## Ảnh chụp hiện tại (2026-12-03, `origin/dev` = `47c2158`: B, J48 của C, RF + Evaluator của D)
+## Ảnh chụp hiện tại (2026-12-03, `origin/dev` = `cd6f173`: B, J48 + C-04 của C, RF + Evaluator của D)
 
 | Hạng mục | Giá trị | Cách đo |
 | --- | --- | --- |
@@ -14,9 +14,22 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 | Môi trường | JDK 21, Maven 3.9.11 (wrapper trong `~/.m2`), Python 3.13, Windows 11; repo Git, remote trên GitHub | |
 | Module thật | Có: `PipelineFactory` (C), `DataPipeline` (B), `ReviewClassifier` J48 (C) + RF (D), `Evaluator` (`WekaEvaluator`, D). Chưa có: `SequenceMiner` (E) | `META-INF/services/ari.core.*` |
 
-Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; kích thước model RF trên dữ liệu thật; số liệu EXP-02/EXP-04 của D (máy A chưa chạy lại trên ARFF thật); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
+Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; kích thước model RF trên dữ liệu thật (J48 563.981 byte do C đo); số liệu EXP-02/EXP-04 của D và C-04 của C (máy A chưa chạy lại trên ARFF thật); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
 
 ## Nhật ký phiên
+
+### 2026-12-03 (tiếp) — Rà PR #8 của C (C-04) trên `dev`
+
+Người dùng commit phiên trước (`566d1a1`: A-15, A-16, `.agent/`). PR #8 (`feature/c-evaluation`, `cf4e952`) gộp đúng vào `dev` thành `cd6f173`; người dùng fast-forward `dev` local lên `cd6f173`.
+
+Đã làm:
+- Rà diff `566d1a1..cd6f173`: không đụng `src/`, `pom.xml`, `config/`, contract. Thêm `docs/report/C_classification.md`, `scripts/J48Study.java`, `scripts/j48_replay_ratings.py`; sửa `docs/J48_METHOD.md`, `docs/REQUIREMENTS.md` (R9, R10, R13), `.agent/`.
+- Kiểm: bản `git archive cd6f173` trong thư mục `dev cd6f173` (có dấu cách) → `VERIFY OK`, 86 test (1 bỏ qua), `run` 0, `mine` 3; `GUARD OK`. `javac --release 11` biên dịch được `J48Study.java` với jar; tên `ModelKind.J48`, `ArffData.LENGTH/VERIFIED`, `filter.classBalancer` có thật. Link trong report trỏ tới file có thật; số holdout khớp `metrics.csv` của D.
+- Đính chính: mục "Rà phần D" bên dưới ghi PR #3 vào `main` là **sai**. `git log --first-parent origin/dev` cho thấy PR #3 vào thẳng `dev` (`b921c27`); chỉ PR #6 vào `main`. Phiên đó đọc ref `origin/dev` cũ vì chưa fetch.
+
+Phát hiện báo C: `j48_replay_ratings.py --help` lỗi `UnicodeEncodeError` khi stdout là pipe/file (mô tả tiếng Việt có dấu, trái quy ước console ASCII). Script chép `Preprocessor.java` của B và chèn code vào đúng một dòng: B đổi dòng đó thì script dừng có báo lỗi (không ra kết quả sai) nhưng phụ thuộc code B. Lệnh tái lập cần `data/raw/`, không chạy được từ gói nộp.
+
+Không đổi: code, script, contract.
 
 ### 2026-12-03 — Người C, đánh giá bằng Evaluator của D
 
@@ -30,7 +43,7 @@ Dùng holdout đã lưu của D trên cùng ARFF và cấu hình, macro-F1 0,723
 
 ### 2026-12-03 — Rà phần D sau khi gộp; `main` → `dev`
 
-Phát hiện: PR #3 (J48, C) và PR #6 (RF + Evaluator, D) được merge vào `main` (`4eead09`) thay vì `dev`. Trên GitHub đã có PR #7 gộp `main` → `dev` (`47c2158`, cây giống hệt `4eead09`); người dùng fast-forward `dev` local lên `4eead09`, chưa kéo `47c2158` (push bị từ chối vì remote đi trước, không cần push).
+Phát hiện: PR #6 (RF + Evaluator, D) được merge vào `main` (`4eead09`) thay vì `dev` (bản đầu ghi cả PR #3, sai: PR #3 vào thẳng `dev`, xem mục đính chính ở trên). Trên GitHub đã có PR #7 gộp `main` → `dev` (`47c2158`, cây giống hệt `4eead09`); người dùng fast-forward `dev` local lên `4eead09`, chưa kéo `47c2158` (push bị từ chối vì remote đi trước, không cần push).
 
 Đã làm:
 - Rà diff `f69bc4e..4eead09`: không đụng code A (`ari.cli`, `ari.io`, `ari.core`, `ari.config`). File service `ReviewClassifier` có cả J48 và RF; `Evaluator` có `ari.eval.WekaEvaluator`.
