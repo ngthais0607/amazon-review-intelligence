@@ -2,7 +2,7 @@
 
 Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** phần Nhật ký phiên. Việc cụ thể và trạng thái từng việc: `TASKS.md`.
 
-## Ảnh chụp hiện tại (2026-12-04, `origin/dev` = `9616701`: B (gồm B-12), J48 + C-04 của C, RF + Evaluator của D, Sequence của E (PR #10))
+## Ảnh chụp hiện tại (2026-12-04, `origin/dev` = `78c5c0c`: B (gồm B-12), J48 + C-04 của C, RF + Evaluator của D, Sequence của E (PR #10))
 
 | Hạng mục | Giá trị | Cách đo |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 - `mine` qua jar, thư mục có dấu cách: toy 18/18 pattern và support khớp `toy_expected_patterns.csv`; dữ liệu thật 62 pattern, mã 0, ~1 s.
 - Chạy lại chuỗi của E (lệnh trong README của E): `sequences.txt`, `token_map.csv`, `patterns.csv`, `shuffle_baseline.csv` trùng byte với file E commit; `sweep_results.csv` 12 dòng trùng trừ `execution_ms`.
 - Sửa phía A: `package.py` mặc định lấy file sequence ở `output/data` (E ghi ở đó, không phải `output/sequence`); `CONTRACTS.md` ghi vị trí file, lệnh dựng, thứ tự `mine` → `ShuffleBaseline`, hai file output mới; `verify.sh` kiểm `mine` trên toy ra đúng 18 pattern; README thêm dòng cấu trúc. Chép vào cây gộp: `VERIFY OK`; gói thử 109 file có `sequences.txt`, `mine` trong gói mã 0.
+- Người dùng chạy script: commit `a91ba35` (phần A), gộp `78c5c0c` (README tự gộp, không conflict), đã push. Kiểm lại trên máy: `VERIFY OK`, 109 test (1 bỏ qua), `mine` toy 18 pattern, `GUARD OK`.
 - Báo E (không sửa, code của E): `main` của ba lớp không bắt `AppException` và `NumberFormatException`, nên thiếu file in stack trace, thoát 1 thay vì 2 (`ShuffleBaseline nope.txt ...` đã thử).
 
 ### 2026-12-03 (tiếp 5) — Script đóng gói (A-42), PR #9 đã lên `dev`
