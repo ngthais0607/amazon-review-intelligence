@@ -2,21 +2,38 @@
 
 Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** phần Nhật ký phiên. Việc cụ thể và trạng thái từng việc: `TASKS.md`.
 
-## Ảnh chụp hiện tại (2026-12-03, `origin/dev` = `cd6f173`: B, J48 + C-04 của C, RF + Evaluator của D)
+## Ảnh chụp hiện tại (2026-12-04, `origin/dev` = `9616701`: B (gồm B-12), J48 + C-04 của C, RF + Evaluator của D, Sequence của E (PR #10))
 
 | Hạng mục | Giá trị | Cách đo |
 | --- | --- | --- |
 | Build | `mvn clean verify` qua | `bash scripts/verify.sh` (Git Bash) → `VERIFY OK` |
-| Test | 86 chạy, 0 lỗi, 0 lỗi runtime, 1 bỏ qua (`JsonlReaderTest`, quyền đọc file, không đặt được trên Windows) | tổng `target/surefire-reports/TEST-*.xml` |
-| Jar | `target/datamining.jar` 29.814.735 byte | `ls -l` |
-| Smoke test jar (thư mục có dấu cách) | `--help` 0; lệnh sai 1; thiếu `--test` 1; thiếu file 2; khóa config sai 1; `profile` 0; `run` **0**; `mine` mã 3 | `verify.sh` |
+| Test | 109 chạy (86 + 23 của E), 0 lỗi, 0 lỗi runtime, 1 bỏ qua (`JsonlReaderTest`, quyền đọc file, không đặt được trên Windows) | tổng `target/surefire-reports/TEST-*.xml` |
+| Jar | `target/datamining.jar` 29.833.956 byte | `ls -l` |
+| Smoke test jar (thư mục có dấu cách) | `--help` 0; lệnh sai 1; thiếu `--test` 1; thiếu file 2; khóa config sai 1; `profile` 0; `run` **0**; `mine` **0**, toy ra đúng 18 pattern | `verify.sh` |
 | Hook harness | 25/25 ca đúng | `python scripts/test_guard.py` → `GUARD OK` |
 | Môi trường | JDK 21, Maven 3.9.11 (wrapper trong `~/.m2`), Python 3.13, Windows 11; repo Git, remote trên GitHub | |
-| Module thật | Có: `PipelineFactory` (C), `DataPipeline` (B), `ReviewClassifier` J48 (C) + RF (D), `Evaluator` (`WekaEvaluator`, D). Chưa có: `SequenceMiner` (E) | `META-INF/services/ari.core.*` |
+| Module thật | Có: `PipelineFactory` (C), `DataPipeline` (B), `ReviewClassifier` J48 (C) + RF (D), `Evaluator` (`WekaEvaluator`, D), `SequenceMiner` (`PrefixSpanMiner`, E). Đủ 5 module | `META-INF/services/ari.core.*` |
 
-Đã đo trên ARFF thật (máy A, 2026-12-03): `run` 295 s, RF 52.709.257 byte, J48 563.981 byte; holdout trùng từng chữ số với số của D. Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; số CV và tuning của C, D (máy A chỉ chạy lại holdout); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
+Đã đo trên ARFF thật (máy A, 2026-12-03): `run` 295 s, RF 52.709.257 byte, J48 563.981 byte; holdout trùng từng chữ số với số của D. Sequence trên dữ liệu thật (máy A, 2026-12-04): 5.000 user, 42.580 event, 62 pattern (minSupport 0,10, maxLength 3); chạy lại cả chuỗi của E ra file trùng byte. Chưa xác minh: chạy với Java 11 thật; số CV và tuning của C, D (máy A chỉ chạy lại holdout); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
 
 ## Nhật ký phiên
+
+### 2026-12-04 — Kiểm PR #10 của E (Sequence Mining) trên `dev`
+
+- Người dùng gộp PR #10 (`task-e` → `dev`, `9616701`): `PrefixSpanMiner` (đăng ký ServiceLoader), `SequenceBuilder`, `SequenceExperiments`, `ShuffleBaseline` (lớp `main` riêng), 23 test, `docs/SEQUENCE_DESIGN.md`, `docs/report/E_sequence_mining.md`, README, REQUIREMENTS R14/R15, file kết quả trong `output/data` và `output/sequence`. Không đụng code A, `ari.core`, CONTRACTS.
+- Máy A chưa pull (còn phần đóng gói chưa commit); kiểm trên `git archive origin/dev` trong thư mục tạm: `VERIFY OK`, 109 test (0 lỗi, 1 bỏ qua), `GUARD OK`.
+- `mine` qua jar, thư mục có dấu cách: toy 18/18 pattern và support khớp `toy_expected_patterns.csv`; dữ liệu thật 62 pattern, mã 0, ~1 s.
+- Chạy lại chuỗi của E (lệnh trong README của E): `sequences.txt`, `token_map.csv`, `patterns.csv`, `shuffle_baseline.csv` trùng byte với file E commit; `sweep_results.csv` 12 dòng trùng trừ `execution_ms`.
+- Sửa phía A: `package.py` mặc định lấy file sequence ở `output/data` (E ghi ở đó, không phải `output/sequence`); `CONTRACTS.md` ghi vị trí file, lệnh dựng, thứ tự `mine` → `ShuffleBaseline`, hai file output mới; `verify.sh` kiểm `mine` trên toy ra đúng 18 pattern; README thêm dòng cấu trúc. Chép vào cây gộp: `VERIFY OK`; gói thử 109 file có `sequences.txt`, `mine` trong gói mã 0.
+- Báo E (không sửa, code của E): `main` của ba lớp không bắt `AppException` và `NumberFormatException`, nên thiếu file in stack trace, thoát 1 thay vì 2 (`ShuffleBaseline nope.txt ...` đã thử).
+
+### 2026-12-03 (tiếp 5) — Script đóng gói (A-42), PR #9 đã lên `dev`
+
+- PR #9 của B gộp vào `dev` bằng `78d174f` (người dùng chạy script gộp; conflict `.agent/` gỡ như mục tiếp 4). Kiểm sau gộp: không còn dấu conflict, 4 hình trùng byte với nhánh của B.
+- `scripts/package.py` (A-42): dựng `dist/<tên>/report.pdf` + `code/` rồi nén ZIP; chỉ thư viện chuẩn Python. Kiểm jar class major 55, SHA-256 của `train.arff`/`test.arff`/`seq_reviews.jsonl` có trong `data/data_sources.md`, không file raw. Sai tên → mã 1; thiếu report/`--strict` thiếu file → mã 2 (đã thử).
+- Bản thử, giải nén vào thư mục có dấu cách: 98 file, 32,3 MB ZIP; trong `code/`: `--help` 0, `profile` 0, `mine` 3 (chưa có E); `run` trên ARFF thật với `-Xmx1g`: mã 0, 177 s, J48 macro-F1 0,7236, RF 0,7557, model RF 52.709.257 byte, J48 563.981 byte (trùng A-30, A-31).
+- README thêm mục đóng gói; `.gitignore` thêm `dist/`.
+- Không kiểm được Java 11 (máy chỉ có JDK 21).
 
 ### 2026-12-03 (tiếp 4) — Gộp PR #9 của B (B-12) vào `dev`
 

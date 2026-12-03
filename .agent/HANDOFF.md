@@ -1,6 +1,6 @@
 # HANDOFF.md — Bàn giao cho phiên sau
 
-Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `SessionStart` in file này vào đầu phiên. Cập nhật lần cuối: 2026-12-03.
+Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `SessionStart` in file này vào đầu phiên. Cập nhật lần cuối: 2026-12-04.
 
 ## Người C — C-04 đã xác minh
 
@@ -10,17 +10,17 @@ Phần bàn giao cho báo cáo tổng hợp và lệnh tái lập ở [báo cáo
 
 ## Đang ở đâu
 
-Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`**. `origin/dev` = `cd6f173` (PR #8 của C), gồm: B (`TaskB-Hann`), J48 của C (PR #3, vào thẳng `dev`), RF + `WekaEvaluator` của D (PR #6, vào nhầm `main` rồi về `dev` qua PR #7), sửa A-15/A-16 (`566d1a1`), C-04 report và script đánh giá của C (PR #8, đã rà, không đụng `src/`). Sau đó: Day 3 của A (`cc816a3`, `0c538e1`) và PR #9 của B (B-12: 4 hình EDA tiếng Anh, không đụng `src/`).
+Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`**. `origin/dev` = `9616701` (gộp PR #10 của E; trước đó `78d174f` là PR #9 của B), gồm: B (`TaskB-Hann`), J48 của C (PR #3, vào thẳng `dev`), RF + `WekaEvaluator` của D (PR #6, vào nhầm `main` rồi về `dev` qua PR #7), sửa A-15/A-16 (`566d1a1`), C-04 report và script đánh giá của C (PR #8, đã rà, không đụng `src/`). Sau đó: Day 3 của A (`cc816a3`, `0c538e1`), PR #9 của B (B-12: 4 hình EDA tiếng Anh, không đụng `src/`) và PR #10 của E (`PrefixSpanMiner` + `SequenceBuilder`, `SequenceExperiments`, `ShuffleBaseline`, 23 test, `docs/SEQUENCE_DESIGN.md`, report E). **Máy A chưa pull PR #10**: phần đóng gói chưa commit; script gộp `sync_dev.ps1` ở scratchpad của phiên (commit phần A rồi pull `origin/dev`).
 
-Trên `dev`: `VERIFY OK`, 86 test (0 lỗi, 1 bỏ qua có chủ đích trên Windows), `run` **mã 0** bằng module thật (A-20 xong, mốc gộp 1 phần phân loại), `predict` chạy được, `mine` mã 3 (chưa có E). Số liệu: `PROGRESS.md`; từng việc: `TASKS.md`.
+Trên `origin/dev` (kiểm bằng `git archive`, 2026-12-04): `VERIFY OK`, 109 test (0 lỗi, 1 bỏ qua có chủ đích trên Windows), `run` **mã 0**, `predict` chạy được, `mine` **mã 0** (toy 18/18 pattern khớp đáp án; dữ liệu thật 62 pattern). Đủ 5 module thật. Số liệu: `PROGRESS.md`; từng việc: `TASKS.md`.
 
 Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-014), checksum trong `data/data_sources.md`. Kết quả EXP-02/EXP-04 của D nằm ở `output/classification/metrics.csv` (D commit).
 
 ## Làm gì tiếp (theo thứ tự)
 
-1. Day 3 của A đã commit và push (`cc816a3`). Bản nháp report tổng `docs/report/report.docx` (A-40) **không lên git** (người dùng quyết 2026-12-03, đã thêm vào `.gitignore`); gửi file trực tiếp cho nhóm: mỗi người điền khung vàng `TODO — Owner: <mình>`. Day 3 của A xong trừ phần dính E: A-30 (`mine`), A-34 (sequence).
-2. Quyết định đóng gói (A-42): model RF nặng 52,7 MB. Gói nộp có kèm `output/models/` không, hay người chấm tự chạy `run` (295 s) để sinh model? Hỏi người dùng/nhóm.
-3. A-26, A-27 (`shuffle_ratio`, ai dựng `sequences.txt`): cần người dùng quyết, bàn với E. Khi E gộp: `verify.sh`, A-21, kiểm lại A-14.
+1. Day 3 của A đã commit và push (`cc816a3`). Bản nháp report tổng `docs/report/report.docx` (A-40) **không lên git** (người dùng quyết 2026-12-03, đã thêm vào `.gitignore`); gửi file trực tiếp cho nhóm: mỗi người điền khung vàng `TODO — Owner: <mình>`. Day 3 của A xong cả phần dính E (A-21, A-26, A-27, A-30, A-34 đã xác minh 2026-12-04). Còn ghép mục 6 (sequence) của `report.docx` từ `docs/report/E_sequence_mining.md`.
+2. Đóng gói (A-42): `scripts/package.py` đã có và đã thử trên cây có E (109 file, có `sequences.txt`). Còn quyết: kèm model (`--models`, RF 52,7 MB) hay người chấm tự chạy `run` (~3–5 phút)? Khi nộp thật: `--name <MSSV_Tên> --report report.pdf --strict`.
+3. Sau khi pull PR #10: chạy `bash scripts/verify.sh` trên máy (kỳ vọng như mục cuối).
 4. Day 4: xem `.agent/PLAN.md` (ghép report, clean-room Java 11, ZIP, demo). Thư mục giả lập gói nộp để thử lại: dựng như mục A-30 trong `TASKS.md`.
 
 ## Việc của người dùng (agent không làm được)
@@ -31,7 +31,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 - Báo D, nhóm về bảng nghĩa cột thời gian mới trong `CONTRACTS.md` (A-16).
 - Nhắc cả nhóm: PR chọn base `dev`, không phải `main` (PR #8 của C đã làm đúng).
 - Gửi `docs/CONTRACTS.md` cho nhóm (A-09); lưu ý mục ARFF đã đổi (bỏ title) và mục `data_profile.json`.
-- Nhắc E chốt `Xbox 360 Kinect` (37 review, đang vào `Other`) và gộp `SequenceMiner` qua PR vào `dev`.
+- Báo E: `main` của `SequenceBuilder`, `SequenceExperiments`, `ShuffleBaseline` không bắt `AppException`/`NumberFormatException`: thiếu file thì in stack trace và thoát 1 thay vì 2 (quy ước mã thoát). Nhắc E chốt `Xbox 360 Kinect` (37 review, đang vào `Other`).
 - Nhắc C, D: ghi việc của mình vào `TASKS.md`/`PROGRESS.md` theo mục riêng, không chèn giữa bảng của A.
 
 ## Việc còn lại của C, D, E (rà 2026-12-03, theo `docs/REQUIREMENTS.md` và doc phân công)
@@ -49,13 +49,10 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 - Cập nhật R11, R12 trong `docs/REQUIREMENTS.md` (đang ghi "Chưa làm").
 - Không commit `output/classification/` (file chỉ nối thêm).
 
-**E** (chưa có gì trên `dev`):
-- Chốt với A: A-26 (`shuffle_ratio` điền bằng cách nào) và A-27 (ai dựng `sequences.txt`/`token_map.csv` từ `output/data/seq_reviews.jsonl`).
-- Chốt `Xbox 360 Kinect` (37 review đang vào Other); nếu đổi thì B chạy lại `preprocess`.
-- R14: `SequenceMiner` (PrefixSpan tự cài, support theo user), đăng ký `META-INF/services/ari.core.SequenceMiner`, khớp `fixtures/toy_expected_patterns.csv` (18 pattern).
-- R15: sweep `minSupport` × `maxLength` và baseline xáo trộn (SEQ-01..03).
-- Đưa `docs/SEQUENCE_DESIGN.md` vào repo (CONTRACTS đang trỏ tới file này) và viết phần report của E.
-- PR chọn base `dev`.
+**E** (PR #10 đã gộp 2026-12-04; R14, R15 đã xác minh trên máy A):
+- `main` của ba lớp tiện ích nên bắt `AppException` (in message, thoát đúng mã) và kiểm số nguyên đầu vào.
+- Chốt `Xbox 360 Kinect` (37 review đang vào Other); nếu đổi thì B chạy lại `preprocess`, E dựng lại `sequences.txt`.
+- Điền phần sequence trong `report.docx` (hoặc để A ghép từ `docs/report/E_sequence_mining.md`).
 
 ## Việc của Người C, D (để người ghép biết)
 
@@ -72,7 +69,6 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 | Line ending `output/data` | `.gitattributes` giữ LF. Máy Windows checkout trước khi có file này: xóa `output/data` rồi checkout lại |
 | Test bỏ qua trên Windows | `JsonlReaderTest` kiểm quyền đọc file tự bỏ qua; 86 test = 85 qua + 1 bỏ qua |
 | Dương tính giả của hook | Lệnh Bash chứa chữ của lệnh git ghi (kể cả `git branch -a`) bị chặn; chỉ `status`/`diff`/`log`/`show`/`archive` dùng được |
-| Link gãy | `docs/CONTRACTS.md` nhắc `docs/SEQUENCE_DESIGN.md` (E viết) |
 | Java 11 | Jar chỉ chạy thử với JDK 21 |
 | Giả định chưa có xác nhận | Sequence Mining bắt buộc; Weka là framework hợp lệ (`docs/REQUIREMENTS.md`) |
 
@@ -93,4 +89,4 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 bash scripts/verify.sh
 python scripts/test_guard.py
 ```
-Kỳ vọng trên `dev` (`cd6f173`): `VERIFY OK`, 86 test (0 lỗi, 1 bỏ qua trên Windows), `profile` 0, `run` 0, `mine` 3 do thiếu E; `GUARD OK` (25 ca). Khác đi nghĩa là tài liệu đã cũ hoặc có thêm PR đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.
+Kỳ vọng trên `dev` (`9616701` trở đi): `VERIFY OK`, 109 test (0 lỗi, 1 bỏ qua trên Windows), `profile` 0, `run` 0, `mine` 0 với dòng "toy: 18 pattern"; `GUARD OK` (25 ca). Khác đi nghĩa là tài liệu đã cũ hoặc có thêm PR đã gộp: ghi vào `PROGRESS.md` rồi cập nhật `TASKS.md`.

@@ -19,3 +19,6 @@ data/raw/
 # Report tong (Word) giu ngoai git, gui nhom truc tiep
 docs/report/report.docx
 ~$*.docx
+
+# Goi nop do scripts/package.py tao
+dist/

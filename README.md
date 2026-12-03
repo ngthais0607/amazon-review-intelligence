@@ -44,6 +44,14 @@ Mã thoát: 0 thành công, 1 sai tham số, 2 thiếu file hoặc sai schema, 3
 
 Kết quả nằm ở `output/data/` và phải trùng checksum ghi trong `data/data_sources.md`. Seed và điều kiện lọc của từng subset nằm trong manifest đi kèm (`cls_manifest.json`, `seq_manifest.json`). File raw không nằm trong repo và gói nộp.
 
+## Đóng gói bài nộp
+
+```
+python scripts/package.py --name "<MSSV1_MSSV2_..._Ten>" --report <report.pdf>
+```
+
+Tạo `dist/<name>/` và `dist/<name>.zip`: `report.pdf` và `code/` (jar, mã nguồn, fixtures, `config/config.json`, `train.arff`/`test.arff`, `seq_reviews.jsonl`, manifest, `sequences.txt`/`token_map.csv` của E ở `output/data/`, `PACKAGE_MANIFEST.txt` ghi byte và SHA-256 từng file). Không có file raw. Cần build jar trước (`mvn clean package`). Script kiểm: jar biên dịch cho Java 11, checksum dữ liệu khớp `data/data_sources.md`. `--models <thư mục>` kèm model đã train; `--strict` báo lỗi nếu thiếu `report.pdf` hoặc file sequence (dùng khi đóng gói nộp thật).
+
 ## Cấu trúc
 
 ```
@@ -54,7 +62,9 @@ docs/REQUIREMENTS.md      giả định và requirement matrix
 docs/report/              phần report của từng người (A_architecture, B_data, C_classification, ...)
 fixtures/                 dữ liệu giả để code và test (xem fixtures/README.md)
 output/data/              train.arff, test.arff, seq_reviews.jsonl, manifest (B sinh từ raw)
+                          sequences.txt, token_map.csv (E dựng bằng ari.sequence.SequenceBuilder)
 scripts/verify.sh         build + test + chạy thử jar
+scripts/package.py        đóng gói ZIP nộp bài
 scripts/make_fixtures.py  sinh lại fixtures
 src/main/java/ari/        cli, config, io, core (A); data (B); classify.j48 (C);
                           classify.rf, eval (D); sequence (E)

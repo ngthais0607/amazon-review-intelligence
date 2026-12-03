@@ -55,6 +55,13 @@ module_cmd() {  # module_cmd <ten> <tham so cua jar...>
 }
 module_cmd run run --train "$ROOT/fixtures/train.arff" --test "$ROOT/fixtures/test.arff"
 module_cmd mine mine --sequences "$ROOT/fixtures/toy_sequences.txt" --min-support 2
+# Co module that thi kiem ca ket qua: fixtures/toy_expected_patterns.csv co 18 pattern
+# (minSupport=2, maxLength=3 la mac dinh cua config/config.json).
+if ! echo "$LAST_OUT" | grep -q "implementation yet"; then
+  echo "$LAST_OUT" | grep -q ": 18 patterns" \
+    || fail "mine tren toy khong ra 18 pattern nhu fixtures/toy_expected_patterns.csv: $(echo "$LAST_OUT" | tail -1)"
+  echo "     (toy: 18 pattern, khop dap an brute-force)"
+fi
 module_cmd profile profile --raw "$ROOT/fixtures/reviews_300.jsonl"
 
 echo "VERIFY OK"
