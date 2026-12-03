@@ -10,7 +10,7 @@ Phần bàn giao cho báo cáo tổng hợp và lệnh tái lập ở [báo cáo
 
 ## Đang ở đâu
 
-Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`**. `origin/dev` = `cd6f173` (PR #8 của C), gồm: B (`TaskB-Hann`), J48 của C (PR #3, vào thẳng `dev`), RF + `WekaEvaluator` của D (PR #6, vào nhầm `main` rồi về `dev` qua PR #7), sửa A-15/A-16 (`566d1a1`), C-04 report và script đánh giá của C (PR #8, đã rà, không đụng `src/`).
+Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`**. `origin/dev` = `cd6f173` (PR #8 của C), gồm: B (`TaskB-Hann`), J48 của C (PR #3, vào thẳng `dev`), RF + `WekaEvaluator` của D (PR #6, vào nhầm `main` rồi về `dev` qua PR #7), sửa A-15/A-16 (`566d1a1`), C-04 report và script đánh giá của C (PR #8, đã rà, không đụng `src/`). Sau đó: Day 3 của A (`cc816a3`, `0c538e1`) và PR #9 của B (B-12: 4 hình EDA tiếng Anh, không đụng `src/`).
 
 Trên `dev`: `VERIFY OK`, 86 test (0 lỗi, 1 bỏ qua có chủ đích trên Windows), `run` **mã 0** bằng module thật (A-20 xong, mốc gộp 1 phần phân loại), `predict` chạy được, `mine` mã 3 (chưa có E). Số liệu: `PROGRESS.md`; từng việc: `TASKS.md`.
 
@@ -27,6 +27,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 
 - Báo D: viết unit test cho `RandomForestClassifier` và `WekaEvaluator`; không commit `output/classification` (file chỉ nối thêm, sẽ phình); `model_bytes` trống vì chạy qua `evaluate`, lấy dung lượng bằng `run`/`train`; EXP-05 còn thiếu (C đã chạy EXP-03); recall NonPositive của RF chỉ 0,505.
 - Báo C: `scripts/j48_replay_ratings.py` mô tả `--help` tiếng Việt có dấu, lỗi `UnicodeEncodeError` khi output là pipe/file (quy ước: console ASCII). Báo B: script này chèn code vào một dòng cố định của `Preprocessor.java`; sửa dòng đó thì script dừng.
+- Báo B: commit `c30437e` (PR #9) xóa docstring đầu `scripts/eda_charts.py` (input, output, lệnh chạy); nên đưa lại.
 - Báo D, nhóm về bảng nghĩa cột thời gian mới trong `CONTRACTS.md` (A-16).
 - Nhắc cả nhóm: PR chọn base `dev`, không phải `main` (PR #8 của C đã làm đúng).
 - Gửi `docs/CONTRACTS.md` cho nhóm (A-09); lưu ý mục ARFF đã đổi (bỏ title) và mục `data_profile.json`.

@@ -18,6 +18,18 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 
 ## Nhật ký phiên
 
+### 2026-12-03 (tiếp 4) — Gộp PR #9 của B (B-12) vào `dev`
+
+PR #9 (`TaskB-Hann` → `dev`, commit `c30437e`): 4 hình EDA tiếng Anh, `scripts/eda_charts.py`, `.agent/`. Conflict chỉ ở `.agent/` vì B sửa trên bản cũ: giữ bản của `dev`, thêm dòng B-12 và mục nhật ký của B; đoạn "Máy B" B sửa trong HANDOFF không còn trên `dev` nên không đưa lại. Đã mở xem 4 hình: toàn tiếng Anh, số khớp report. Không đổi Java, dữ liệu, checksum. Đã chèn hình mới vào `report.docx`, bỏ khung TODO của B.
+
+Lưu ý cho B: commit này xóa docstring đầu `scripts/eda_charts.py` (mô tả input, output, lệnh chạy); nên đưa lại.
+
+### 2026-12-03 — Người B: B-12, hình EDA tiếng Anh cho report cuối
+
+Bản nháp report cuối (tiếng Anh, A ghép) giao B vẽ lại Hình 1, 2, 4, 5 với nhãn tiếng Anh. Sửa `scripts/eda_charts.py`: tiêu đề, nhãn trục, chú giải, tên thanh ("All data", "Train", "Test") sang tiếng Anh; tiêu đề B2 lấy số review từ dữ liệu thay vì gõ cứng; nhãn trục B3 ghi "before capping at 50 events" thay vì nhắc khóa config. Comment vẫn tiếng Việt. Sinh lại cả 4 hình từ `output/data` (matplotlib 3.9.4 trong venv tạm của phiên), mở xem từng hình: không đè chữ, không còn tiếng Việt. Số in ra giống hệt phiên 2026-12-02 và khớp report. Không đổi code Java, dữ liệu hay checksum.
+
+Ánh xạ hình trong report cuối: Hình 1 = `fig_b1_rating_label.png`, Hình 2 = `fig_b2_text_length.png`, Hình 4 = `fig_b3_sequence_length.png`, Hình 5 = `fig_b4_platform_group.png`. A cần chèn lại ảnh vào bản report.
+
 ### 2026-12-03 (tiếp 3) — Bản nháp report tổng (A-40)
 
 Đã làm:
@@ -25,7 +37,7 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 - Chỗ chưa có: khung vàng `TODO — Owner: X` trong bài và bảng "Draft status" ở đầu (xóa trước khi xuất `report.pdf`).
 - Kiểm: Word 16 mở được, xuất PDF 14 trang, xem từng trang; không có bảng/khung bị cắt ngang trang.
 - Người dùng quyết: report.docx không lên git; thêm `docs/report/report.docx` và file khóa `~$*.docx` của Word vào `.gitignore`.
-- Chưa xong: phần của D (EXP-05, ablation RF, error analysis) và toàn bộ phần E; hình của B còn nhãn tiếng Việt.
+- Chưa xong: phần của D (EXP-05, ablation RF, error analysis) và toàn bộ phần E; hình của B còn nhãn tiếng Việt (đã xong ở B-12).
 
 ### 2026-12-03 (tiếp 2) — Day 3 của A, phần không phụ thuộc E
 

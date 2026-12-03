@@ -75,7 +75,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| A-40 | Ghép report từ 5 phần | Đang làm | Bản nháp tiếng Anh `docs/report/report.docx` (14 trang, theo template của môn) đã viết đủ 8 mục + Appendix + Checklist bằng số liệu thật của B, C, D, A; chỗ thiếu là khung vàng `TODO — Owner: X` và bảng Draft status ở đầu (A: ID/tên, PDF, ZIP; B: nhãn tiếng Anh hình 1, 2, 4, 5; C: lý do tắt ClassBalancer; D: EXP-05, ablation RF, error analysis; E: toàn bộ mục 6, kết luận sequence, số test). Đã mở bằng Word, xuất PDF kiểm bố cục. File không lên git (`.gitignore`), gửi nhóm trực tiếp |
+| A-40 | Ghép report từ 5 phần | Đang làm | Bản nháp tiếng Anh `docs/report/report.docx` (14 trang, theo template của môn) đã viết đủ 8 mục + Appendix + Checklist bằng số liệu thật của B, C, D, A; chỗ thiếu là khung vàng `TODO — Owner: X` và bảng Draft status ở đầu (A: ID/tên, PDF, ZIP; C: lý do tắt ClassBalancer; D: EXP-05, ablation RF, error analysis; E: toàn bộ mục 6, kết luận sequence, số test). Đã mở bằng Word, xuất PDF kiểm bố cục. File không lên git (`.gitignore`), gửi nhóm trực tiếp. 2026-12-03: chèn 4 hình tiếng Anh của B (B-12, PR #9) |
 | A-41 | Clean-room test trên máy khác (Java đúng máy chấm) | Chưa làm | Chưa kiểm jar với Java 11 thật; máy này chỉ có JDK 21 |
 | A-42 | ZIP `MemberIDs_Names/` (không file raw) | Chưa làm | |
 | A-43 | Mock demo, nộp | Chưa làm | |
@@ -95,3 +95,4 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | B-10 | Lấy mẫu CLS 20k phân tầng chính xác theo nhãn | Xong (đã xác minh) | Reservoir riêng mỗi nhãn, hạn mức theo tỷ lệ thật: 14,902 / 5,098 (khớp 20000 × 3,403,192 / 4,567,398) |
 | B-8 | Ai tạo `sequences.txt`/`token_map.csv` | Xong | Nhóm trả lời: E tạo (khớp `CONTRACTS.md`); đã sửa `.agent/PLAN.md` |
 | B-11 | Đối chiếu `SEQUENCE_DESIGN.md` của E (mục 3.2) với bảng `platform_group` đang cài | Xong (đã xác minh) | Bản nháp đầu ngược bảng đã cài (theo nháp: Legacy 45.2%, Accessories 22.9%, 66% review SEQ đổi nhóm); E giữ bảng đã cài và gửi lại file với 3.2 khớp từng luật (2026-12-02). Không đổi code/dữ liệu. Còn `Xbox 360 Kinect` (37 review) E chưa chốt |
+| B-12 | Report cuối (bản tiếng Anh, 2026-12-03): vẽ lại Hình 1, 2, 4, 5 (`fig_b1..b4`) với tiêu đề, nhãn trục, chú giải tiếng Anh | Xong (đã xác minh) | `scripts/eda_charts.py` đổi toàn bộ chuỗi trên hình sang tiếng Anh, sinh lại từ `output/data`; đã mở xem cả 4 hình; số in ra khớp report (trung vị 21/37, 6 review/user, 31 user > 50, 44,375 review SEQ) |
