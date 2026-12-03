@@ -119,7 +119,17 @@ precision_Positive,recall_Positive,f1_Positive,precision_NonPositive,recall_NonP
 train_ms,predict_ms,model_bytes,confusion
 ```
 
-D điền `EvalResult.metrics` bằng đúng các tên này (hằng số trong `EvalResult` và `EvalResult.perClass(...)`). Confusion matrix theo thứ tự lớp {Positive, NonPositive}.
+D điền `EvalResult.metrics` bằng đúng các tên này (hằng số trong `EvalResult` và `EvalResult.perClass(...)`). Confusion matrix theo thứ tự lớp {Positive, NonPositive}: hàng là nhãn thật, cột là nhãn dự đoán; ghi thành `a b|c d` (hàng Positive rồi hàng NonPositive).
+
+Nghĩa của các cột đo thời gian và dung lượng, theo `split` (mô tả đúng code hiện có: `ari.cli.Cli` và `ari.eval.WekaEvaluator`):
+
+| Cột | `split = cv` (lệnh `evaluate`) | `split = holdout` (lệnh `run`, `evaluate --test`) |
+| --- | --- | --- |
+| `train_ms` | **Tổng** thời gian fit qua tất cả `folds` fold (Evaluator đo) | Một lần fit trên toàn bộ train (CLI đo) |
+| `predict_ms` | **Tổng** thời gian dự đoán qua tất cả fold | **Trung bình** của 3 lần dự đoán toàn bộ test, có thể là số lẻ |
+| `model_bytes` | Trống (không lưu model) | Dung lượng file model với `run`; trống với `evaluate` (không lưu model) |
+
+Hệ quả khi viết report: không so `train_ms` của dòng CV với dòng holdout. Muốn thời gian fit một model trên CV thì chia `train_ms` cho `folds`. Lấy dung lượng model từ dòng `run` hoặc từ thông báo của lệnh `train`.
 
 ## Mã thoát
 

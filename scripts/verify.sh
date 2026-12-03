@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kiem tra mot lenh: build + 34 test + smoke test jar trong thu muc co dau cach.
+# Kiem tra mot lenh: build + toan bo test + smoke test jar trong thu muc co dau cach.
 # Dung: bash scripts/verify.sh        (chay tu bat ky dau, tu tim goc project)
 # Thoat 0 neu moi thu dat; in dong "VERIFY OK" hoac "VERIFY FAIL: <ly do>".
 set -u
@@ -45,16 +45,16 @@ expect_code "thieu file" "2" java -jar "$JAR" run --train nope.arff --test "$ROO
 expect_code "khoa config sai" "1" java -jar "$JAR" train --model j48 --train "$ROOT/fixtures/train.arff" --set j48.nope=1
 
 # Cac lenh can module that: 0 neu da gop, 3 + "No ... implementation yet" neu chua.
-for spec in \
-  "run|run --train $ROOT/fixtures/train.arff --test $ROOT/fixtures/test.arff" \
-  "mine|mine --sequences $ROOT/fixtures/toy_sequences.txt --min-support 2" \
-  "profile|profile --raw $ROOT/fixtures/reviews_300.jsonl"; do
-  name="${spec%%|*}"; cmd="${spec#*|}"
-  # shellcheck disable=SC2086
-  expect_code "$name" "0 3" java -jar "$JAR" $cmd
+# Tham so truyen thang tung cai (khong tach chuoi), nen $ROOT co dau cach van dung (A-15).
+module_cmd() {  # module_cmd <ten> <tham so cua jar...>
+  local name="$1"; shift
+  expect_code "$name" "0 3" java -jar "$JAR" "$@"
   if echo "$LAST_OUT" | grep -q "implementation yet"; then
     echo "     (chua co module that: $(echo "$LAST_OUT" | grep -o 'No [A-Za-z]* implementation yet'))"
   fi
-done
+}
+module_cmd run run --train "$ROOT/fixtures/train.arff" --test "$ROOT/fixtures/test.arff"
+module_cmd mine mine --sequences "$ROOT/fixtures/toy_sequences.txt" --min-support 2
+module_cmd profile profile --raw "$ROOT/fixtures/reviews_300.jsonl"
 
 echo "VERIFY OK"

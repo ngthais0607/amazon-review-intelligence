@@ -2,21 +2,41 @@
 
 Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** phần Nhật ký phiên. Việc cụ thể và trạng thái từng việc: `TASKS.md`.
 
-## Ảnh chụp hiện tại (2026-12-02, nhánh `dev` đang gộp TaskB-Hann của B, chưa commit)
+## Ảnh chụp hiện tại (2026-12-03, `origin/dev` = `47c2158`: B, J48 của C, RF + Evaluator của D)
 
 | Hạng mục | Giá trị | Cách đo |
 | --- | --- | --- |
-| Build | `mvn clean verify` qua | `bash scripts/verify.sh` → `VERIFY OK` |
-| Test | 84 chạy, 0 lỗi, 0 lỗi runtime, 1 bỏ qua (`JsonlReaderTest`, quyền đọc file, không đặt được trên Windows) | tổng `target/surefire-reports/*.txt` |
-| Jar | `target/datamining.jar` 29.804.773 byte | `ls -la` |
-| Smoke test jar (thư mục có dấu cách) | `--help` 0; lệnh sai 1; thiếu `--test` 1; thiếu file 2; khóa config sai 1; `profile` 0; `run`/`mine` mã 3 | `verify.sh` |
-| Hook harness | 25/25 ca đúng (B thêm 6 ca theo `ARI_ROLE`) | `python scripts/test_guard.py` → `GUARD OK` |
+| Build | `mvn clean verify` qua | `bash scripts/verify.sh` (Git Bash) → `VERIFY OK` |
+| Test | 86 chạy, 0 lỗi, 0 lỗi runtime, 1 bỏ qua (`JsonlReaderTest`, quyền đọc file, không đặt được trên Windows) | tổng `target/surefire-reports/TEST-*.xml` |
+| Jar | `target/datamining.jar` 29.814.735 byte | `ls -l` |
+| Smoke test jar (thư mục có dấu cách) | `--help` 0; lệnh sai 1; thiếu `--test` 1; thiếu file 2; khóa config sai 1; `profile` 0; `run` **0**; `mine` mã 3 | `verify.sh` |
+| Hook harness | 25/25 ca đúng | `python scripts/test_guard.py` → `GUARD OK` |
 | Môi trường | JDK 21, Maven 3.9.11 (wrapper trong `~/.m2`), Python 3.13, Windows 11; repo Git, remote trên GitHub | |
-| Module thật | Có: `PipelineFactory` (`TextPipelineFactory`, C), `DataPipeline` (`AmazonDataPipeline`, B). Chưa có: `ReviewClassifier` (C, chờ PR #3; D), `Evaluator` (D), `SequenceMiner` (E) | `META-INF/services/ari.core.*` |
+| Module thật | Có: `PipelineFactory` (C), `DataPipeline` (B), `ReviewClassifier` J48 (C) + RF (D), `Evaluator` (`WekaEvaluator`, D). Chưa có: `SequenceMiner` (E) | `META-INF/services/ari.core.*` |
 
-Chưa xác minh: chạy với Java 11 thật; PR #3 (J48); `run`/`mine` bằng module thật; kích thước model RF; `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
+Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; kích thước model RF trên dữ liệu thật; số liệu EXP-02/EXP-04 của D (máy A chưa chạy lại trên ARFF thật); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
 
 ## Nhật ký phiên
+
+### 2026-12-03 — Rà phần D sau khi gộp; `main` → `dev`
+
+Phát hiện: PR #3 (J48, C) và PR #6 (RF + Evaluator, D) được merge vào `main` (`4eead09`) thay vì `dev`. Trên GitHub đã có PR #7 gộp `main` → `dev` (`47c2158`, cây giống hệt `4eead09`); người dùng fast-forward `dev` local lên `4eead09`, chưa kéo `47c2158` (push bị từ chối vì remote đi trước, không cần push).
+
+Đã làm:
+- Rà diff `f69bc4e..4eead09`: không đụng code A (`ari.cli`, `ari.io`, `ari.core`, `ari.config`). File service `ReviewClassifier` có cả J48 và RF; `Evaluator` có `ari.eval.WekaEvaluator`.
+- Rà code D với `CONTRACTS.md`: tên cột metric đúng hằng `EvalResult`, confusion theo {Positive, NonPositive}, CV phân tầng seed 42 dựng lại `FilteredClassifier` mỗi fold (không rò), lưu model ghi file tạm rồi move.
+- Kiểm thử trên `dev`: V1 `VERIFY OK`, 86 test (1 bỏ qua), `run` mã 0, `mine` mã 3; `GUARD OK`. Chạy tay jar trên fixture trong thư mục có dấu cách: `run` 0 (macro-F1 1,0 cả hai model, fixture dễ), model J48 38.069 byte, RF 245.139 byte; `predict` RF mã 0. `CliTest` 0,9 s.
+- Đối chiếu `output/classification/metrics.csv` của D: tổng confusion 16.000 (CV) / 4.000 (holdout); J48 khớp số C đã đo (CV 0,7277, holdout 0,7236); RF holdout macro-F1 0,7557, recall NonPositive 0,505.
+
+Phát hiện cần báo D: không có unit test cho RF và Evaluator; `train_ms`/`predict_ms` khác nghĩa giữa dòng CV và holdout (A-16); `model_bytes` trống vì chạy qua `evaluate`; D commit `output/classification/metrics.csv` (trái lưu ý nhóm, file chỉ nối thêm); EXP-03/EXP-05 chưa có.
+
+Phát hiện của A: `verify.sh` hỏng nếu thư mục gốc có dấu cách (A-15). `bash` gõ trong PowerShell là WSL (`C:\WINDOWS\system32` đứng trước Git trong PATH máy) nên báo không thấy `mvn`; phải gọi `C:\Program Files\Git\bin\bash.exe`.
+
+Tiếp phiên (người dùng đã fast-forward `dev` lên `47c2158`):
+- A-15: `scripts/verify.sh` truyền tham số jar bằng hàm `module_cmd` thay cho tách chuỗi `$cmd`. Kiểm: `VERIFY OK` ở gốc project và ở bản sao `git archive HEAD` trong thư mục `goc co dau cach`.
+- A-16: `docs/CONTRACTS.md` mục Output thêm bảng nghĩa `train_ms`, `predict_ms`, `model_bytes` theo `split`, và chiều của `confusion` (hàng là nhãn thật). Đối chiếu với code `Cli`, `WekaEvaluator`, `ResultFiles` và số liệu của D (hàng Positive holdout = 2.980/4.000).
+
+Không đổi: code Java trong `src/`, `pom.xml`, `config/`, tên cột hay file output.
 
 ### 2026-12-02 — Chạy lại J48 trên ARFF B-9/B-10
 
