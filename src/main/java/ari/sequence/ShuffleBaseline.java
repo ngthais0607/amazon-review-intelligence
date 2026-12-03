@@ -322,6 +322,69 @@ public final class ShuffleBaseline {
     }
 
     /**
+ * Writes the final patterns.csv according to the
+ * project's sequence output contract.
+ */
+public void writePatternsWithShuffleRatio(
+        Path outputFile,
+        List<Result> results,
+        Map<Integer, String> tokenMap,
+        int userCount) {
+
+    List<String> lines = new ArrayList<>();
+
+    lines.add(
+            "pattern,length,support_abs,"
+                    + "support_rel,shuffle_ratio"
+    );
+
+    for (Result result : results) {
+
+        Pattern pattern = result.pattern;
+
+        String decoded = decodePattern(
+                pattern.items,
+                tokenMap
+        );
+
+        double relativeSupport = userCount == 0
+                ? 0.0
+                : (double) pattern.support / userCount;
+
+        lines.add(String.format(
+                Locale.ROOT,
+                "%s,%d,%d,%.6f,%s",
+                escapeCsv(decoded),
+                pattern.length(),
+                pattern.support,
+                relativeSupport,
+                formatRatio(result.shuffleRatio)
+        ));
+    }
+
+    try {
+
+        Path parent = outputFile.getParent();
+
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+
+        Files.write(
+                outputFile,
+                lines,
+                StandardCharsets.UTF_8
+        );
+
+    } catch (IOException e) {
+
+        throw AppException.badInput(
+                "Cannot write final patterns: "
+                        + e.getMessage());
+    }
+}
+
+    /**
      * Standalone entry point for shuffle baseline.
      *
      * Arguments:
@@ -395,6 +458,20 @@ public final class ShuffleBaseline {
                 tokenMap,
                 sequences.size()
         );
+
+        // Export final patterns according to the project contract.
+        Path patternsFile =
+                outputFile.resolveSibling("patterns.csv");
+
+        baseline.writePatternsWithShuffleRatio(
+                patternsFile,
+                results,
+                tokenMap,
+                sequences.size()
+        );
+
+        System.out.println(
+                "Final patterns: " + patternsFile);
 
         // Print experiment summary.
         System.out.println(
