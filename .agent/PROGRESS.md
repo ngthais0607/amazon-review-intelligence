@@ -18,6 +18,16 @@ Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; kích
 
 ## Nhật ký phiên
 
+### 2026-12-03 — Người C, đánh giá bằng Evaluator của D
+
+Đầu phiên xác minh `425b338` của D đã vào `dev` qua PR #6 và #7. Đồng bộ `TaskC-An` với nền `566d1a1` và giữ hai provider J48/RF cùng `WekaEvaluator`. `scripts/verify.sh` báo `VERIFY OK` (85 test qua, 1 bỏ qua trên Windows), `run` chạy với cả hai classifier và `GUARD OK` (25 ca).
+
+ARFF của B giữ checksum `e777459d…`/ `fe3783dc…`. EXP-01 macro-F1 0,4270. EXP-02 của D cho macro-F1 0,727748, khớp bản chạy độc lập của C. EXP-03 chạy 9 cấu hình trên 3-fold với Evaluator, chọn `0.25/2` với macro-F1 0,723485. EXP-06 10-fold cho chỉ text 0,727946, ClassBalancer 0,729885 và bỏ 3 sao 0,750308. Replay tái tạo đúng hai ARFF và xác định 1.185 dòng 3 sao theo chỉ số gốc của train.
+
+Phiên chạy dài dừng sau 8 điểm tuning trên stdout. Đối chiếu 8 điểm với CSV của C, rồi chạy cấu hình còn lại và các lượt ablation bằng bản tạm của Evaluator có checkpoint từng fold. Phân tầng, seed, thứ tự gom dự đoán và công thức metric giữ theo Evaluator của D.
+
+Dùng holdout đã lưu của D trên cùng ARFF và cấu hình, macro-F1 0,723588. Model `DECISIONTREE` 563.981 byte, `predict` nạp lại khớp 4.000/4.000 nhãn. Kết quả và lệnh tái lập được ghi vào [báo cáo C](../docs/report/C_classification.md).
+
 ### 2026-12-03 — Rà phần D sau khi gộp; `main` → `dev`
 
 Phát hiện: PR #3 (J48, C) và PR #6 (RF + Evaluator, D) được merge vào `main` (`4eead09`) thay vì `dev`. Trên GitHub đã có PR #7 gộp `main` → `dev` (`47c2158`, cây giống hệt `4eead09`); người dùng fast-forward `dev` local lên `4eead09`, chưa kéo `47c2158` (push bị từ chối vì remote đi trước, không cần push).
