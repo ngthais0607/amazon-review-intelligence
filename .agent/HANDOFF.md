@@ -8,6 +8,8 @@ Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `Session
 
 Phần bàn giao cho báo cáo tổng hợp và lệnh tái lập ở [báo cáo C](../docs/report/C_classification.md). Nhánh C-04 là `feature/c-evaluation`, PR nhắm `dev`. Các kết quả dùng ARFF còn title đã hết hiệu lực.
 
+C-05 đã xác minh `--help` chạy được khi chuyển hướng qua pipe hoặc file với ASCII và CP1252. `j48_replay_ratings.py` cần đúng một điểm chèn `saver.writeBatch();` trong `Preprocessor.java`. Khi không tìm được đúng một điểm chèn, script dừng trước khi tạo đầu ra.
+
 ## Đang ở đâu
 
 Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`**. `origin/dev` = `78c5c0c` (A gộp lại sau PR #10 của E `9616701`; trước đó `78d174f` là PR #9 của B), gồm: B (`TaskB-Hann`), J48 của C (PR #3, vào thẳng `dev`), RF + `WekaEvaluator` của D (PR #6, vào nhầm `main` rồi về `dev` qua PR #7), sửa A-15/A-16 (`566d1a1`), C-04 report và script đánh giá của C (PR #8, đã rà, không đụng `src/`). Sau đó: Day 3 của A (`cc816a3`, `0c538e1`), PR #9 của B (B-12: 4 hình EDA tiếng Anh, không đụng `src/`) và PR #10 của E (`PrefixSpanMiner` + `SequenceBuilder`, `SequenceExperiments`, `ShuffleBaseline`, 23 test, `docs/SEQUENCE_DESIGN.md`, report E). Phần đóng gói và khớp E của A: `a91ba35`; gộp `origin/dev` trên máy A: `78c5c0c` (đã push). Trên `78c5c0c`, máy A: `VERIFY OK`, 109 test, `GUARD OK` (2026-12-04).
@@ -26,7 +28,6 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 ## Việc của người dùng (agent không làm được)
 
 - Báo D: viết unit test cho `RandomForestClassifier` và `WekaEvaluator`; không commit `output/classification` (file chỉ nối thêm, sẽ phình); `model_bytes` trống vì chạy qua `evaluate`, lấy dung lượng bằng `run`/`train`; EXP-05 còn thiếu (C đã chạy EXP-03); recall NonPositive của RF chỉ 0,505.
-- Báo C: `scripts/j48_replay_ratings.py` mô tả `--help` tiếng Việt có dấu, lỗi `UnicodeEncodeError` khi output là pipe/file (quy ước: console ASCII). Báo B: script này chèn code vào một dòng cố định của `Preprocessor.java`; sửa dòng đó thì script dừng.
 - Báo B: commit `c30437e` (PR #9) xóa docstring đầu `scripts/eda_charts.py` (input, output, lệnh chạy); nên đưa lại.
 - Báo D, nhóm về bảng nghĩa cột thời gian mới trong `CONTRACTS.md` (A-16).
 - Nhắc cả nhóm: PR chọn base `dev`, không phải `main` (PR #8 của C đã làm đúng).
@@ -36,8 +37,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 
 ## Việc còn lại của C, D, E (rà 2026-12-03, theo `docs/REQUIREMENTS.md` và doc phân công)
 
-**C** (C-01…C-04 xong, report `docs/report/C_classification.md` xong):
-- Sửa `scripts/j48_replay_ratings.py`: mô tả `--help` tiếng Việt có dấu gây `UnicodeEncodeError` khi output là pipe/file.
+**C** (C-01…C-05 xong, report `docs/report/C_classification.md` xong):
 - Tùy chọn: EXP-06 cho thấy ClassBalancer tăng macro-F1 (0,7299 so với 0,7277) và recall NonPositive (0,71 so với 0,52), nhưng cấu hình chốt vẫn tắt ClassBalancer. Report nên nói rõ lý do giữ hay đổi.
 
 **D** (RF, `WekaEvaluator`, EXP-02/EXP-04 đã có):

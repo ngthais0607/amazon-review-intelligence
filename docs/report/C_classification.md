@@ -66,4 +66,6 @@ python scripts/j48_replay_ratings.py target/datamining.jar output/data data/raw/
 java -Xmx3500m --add-opens=java.base/java.lang=ALL-UNNAMED -cp target/datamining.jar scripts/J48Study.java output/data/train.arff output/c-j48-3star-replay/train-without-3-stars.arff output/c-j48-evaluation 5
 ```
 
-Script replay bổ sung bước ghi chỉ số dòng 3 sao vào bản sao tạm của bộ tiền xử lý B. Script kiểm tra hai ARFF tái tạo khớp bản bàn giao sau khi chuẩn hóa CRLF sang LF, rồi bỏ đúng các dòng 3 sao khỏi bản sao train. Giữ rating ngoài ARFF đầu vào. J48Study ghi `tuning.csv` và `cv.csv` theo cột metrics của dự án. Giảm số worker ở cuối lệnh nếu máy cần ít bộ nhớ hơn.
+Script replay bổ sung bước ghi chỉ số dòng 3 sao vào bản sao tạm của bộ tiền xử lý B. Script kiểm tra hai ARFF tái tạo khớp bản bàn giao sau khi chuẩn hóa CRLF sang LF, rồi bỏ đúng các dòng 3 sao khỏi bản sao train. Giữ rating ngoài ARFF đầu vào. Điểm chèn phải xuất hiện đúng một lần trong `Preprocessor.java` tại `saver.writeBatch();`. Nếu B đổi dòng này, script báo lỗi trước khi tạo đầu ra.
+
+J48Study ghi `tuning.csv` và `cv.csv` theo cột metrics của dự án. Giảm số worker ở cuối lệnh nếu máy cần ít bộ nhớ hơn.
