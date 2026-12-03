@@ -83,4 +83,77 @@ class PrefixSpanMinerTest {
 
         assertTrue(actual.isEmpty());
     }
+
+    @Test
+    void testRepeatedPatternCountsOncePerUser() {
+
+        List<int[]> sequences = List.of(
+                new int[]{1, 2, 1, 2, 1, 2},
+                new int[]{1, 3, 2},
+                new int[]{2, 1}
+        );
+
+        List<Pattern> patterns =
+                new PrefixSpanMiner().mine(sequences, 2, 2);
+
+        Pattern target = patterns.stream()
+                .filter(p -> Arrays.equals(
+                        p.items, new int[]{1, 2}))
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(2, target.support);
+    }
+
+    @Test
+    void testSupportGreaterThanUserCount() {
+
+        List<int[]> sequences = List.of(
+                new int[]{1, 2, 3},
+                new int[]{1, 2, 3}
+        );
+
+        List<Pattern> patterns =
+                new PrefixSpanMiner().mine(sequences, 3, 3);
+
+        assertTrue(patterns.isEmpty());
+    }
+
+    @Test
+    void testMaximumLengthOne() {
+
+        List<int[]> sequences = List.of(
+                new int[]{1, 2, 3},
+                new int[]{1, 2, 3}
+        );
+
+        List<Pattern> patterns =
+                new PrefixSpanMiner().mine(sequences, 2, 1);
+
+        assertEquals(3, patterns.size());
+
+        assertTrue(patterns.stream()
+                .allMatch(p -> p.length() == 1));
+    }
+
+    @Test
+    void testInvalidParameters() {
+
+        List<int[]> sequences =
+                List.of(new int[]{1, 2, 3});
+
+        PrefixSpanMiner miner = new PrefixSpanMiner();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> miner.mine(sequences, 0, 3)
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> miner.mine(sequences, 2, 0)
+        );
+    }
+
+    
 }

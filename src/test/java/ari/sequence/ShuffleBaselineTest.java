@@ -183,4 +183,72 @@ class ShuffleBaselineTest {
                 )
         );
     }
+
+    @Test
+    void testRepeatedIdenticalTokenRatio() {
+
+        List<int[]> sequences = List.of(
+                new int[]{1, 2, 1, 3},
+                new int[]{1, 1, 2},
+                new int[]{1, 2, 3}
+        );
+
+        List<Pattern> patterns = List.of(
+                new Pattern(new int[]{1, 1}, 2)
+        );
+
+        List<ShuffleBaseline.Result> results =
+                baseline.evaluate(
+                        sequences,
+                        patterns,
+                        10,
+                        42
+                );
+
+        assertEquals(
+                2.0,
+                results.get(0).meanShuffledSupport,
+                0.000001
+        );
+
+        assertEquals(
+                1.0,
+                results.get(0).shuffleRatio,
+                0.000001
+        );
+    }
+    
+    @Test
+    void testBaselineReproducibility() {
+
+        List<int[]> sequences = List.of(
+                new int[]{1, 2, 3, 1},
+                new int[]{2, 1, 3, 2},
+                new int[]{1, 2, 3}
+        );
+
+        List<Pattern> patterns = List.of(
+                new Pattern(new int[]{1, 2}, 3)
+        );
+
+        List<ShuffleBaseline.Result> first =
+                baseline.evaluate(
+                        sequences, patterns, 10, 42);
+
+        List<ShuffleBaseline.Result> second =
+                baseline.evaluate(
+                        sequences, patterns, 10, 42);
+
+        assertEquals(
+                first.get(0).meanShuffledSupport,
+                second.get(0).meanShuffledSupport,
+                0.000001
+        );
+
+        assertEquals(
+                first.get(0).shuffleRatio,
+                second.get(0).shuffleRatio,
+                0.000001
+        );
+    }
 }
