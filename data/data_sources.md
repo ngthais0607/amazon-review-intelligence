@@ -108,7 +108,7 @@ Lệnh: `java -Xmx512m -jar target/datamining.jar preprocess --raw data/raw/Vide
 
 ### File giao cho C, D, E (B-6)
 
-Sinh ở `output/data/` (không commit), từ thư mục gốc project, config mặc định, seed 42. Ai chạy lại lệnh trên cũng phải ra đúng checksum này; khác là sai phiên bản code hoặc file raw.
+Sinh ở `output/data/` (được commit theo quyết định của nhóm, D-014), từ thư mục gốc project, config mặc định, seed 42. Ai chạy lại lệnh trên cũng phải ra đúng checksum này; khác là sai phiên bản code hoặc file raw.
 
 | File | Cho ai | Byte | SHA-256 |
 | --- | --- | --- | --- |
@@ -117,4 +117,18 @@ Sinh ở `output/data/` (không commit), từ thư mục gốc project, config m
 | `seq_reviews.jsonl` | E | 6,019,792 | `a8c57e2dcd77b439e699376edc292fdf591acfebff622f78fb5114baa082b4d2` |
 
 `seq_reviews.jsonl` sinh theo bảng `platform_group` của E (`E-2026-12-02`); đổi bảng thì sinh lại và cập nhật checksum. `train.arff`/`test.arff` không phụ thuộc bảng này. Bản ARFF ngày 2026-12-02 sau leakage audit (text không title, lấy mẫu phân tầng) **thay thế** bản đầu tiên (`093265a6…`/`b8a17898…`); C, D phải dùng bản mới.
+
+Máy A đối chiếu ngày 2026-12-03: byte và SHA-256 của ba file trên khớp bảng; số trong `cls_manifest.json` và `data_profile.json` khớp các mục ở trên. Máy A không có `data/raw/` nên chưa chạy lại `profile`/`preprocess` từ raw.
+
+## Dữ liệu trong gói nộp (A)
+
+Theo kế hoạch nộp, thư mục `code/` của ZIP chứa dữ liệu đã xử lý, **không** chứa file raw:
+
+| File | Nguồn | Vai trò |
+| --- | --- | --- |
+| `train.arff`, `test.arff` | `output/data/` (B) | Đầu vào lệnh `run`, `train`, `evaluate`, `predict` |
+| `cls_manifest.json`, `seq_manifest.json` | `output/data/` (B) | Ghi lại bộ lọc, seed, số bản ghi của từng subset |
+| `sequences.txt`, `token_map.csv` | E dựng từ `seq_reviews.jsonl` | Đầu vào lệnh `mine` |
+
+Người chấm tái tạo từ raw bằng cách tải hai file ở mục "File đã tải" vào `data/raw/` rồi chạy lệnh `preprocess` ở mục "Kết quả preprocess"; kết quả phải trùng checksum ở bảng trên.
 

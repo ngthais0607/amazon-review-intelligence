@@ -14,9 +14,21 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 | Môi trường | JDK 21, Maven 3.9.11 (wrapper trong `~/.m2`), Python 3.13, Windows 11; repo Git, remote trên GitHub | |
 | Module thật | Có: `PipelineFactory` (C), `DataPipeline` (B), `ReviewClassifier` J48 (C) + RF (D), `Evaluator` (`WekaEvaluator`, D). Chưa có: `SequenceMiner` (E) | `META-INF/services/ari.core.*` |
 
-Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; kích thước model RF trên dữ liệu thật (J48 563.981 byte do C đo); số liệu EXP-02/EXP-04 của D và C-04 của C (máy A chưa chạy lại trên ARFF thật); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
+Đã đo trên ARFF thật (máy A, 2026-12-03): `run` 295 s, RF 52.709.257 byte, J48 563.981 byte; holdout trùng từng chữ số với số của D. Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; số CV và tuning của C, D (máy A chỉ chạy lại holdout); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
 
 ## Nhật ký phiên
+
+### 2026-12-03 (tiếp 2) — Day 3 của A, phần không phụ thuộc E
+
+Đã làm:
+- A-32: đối chiếu `data/data_sources.md` với `output/data` (byte, SHA-256, manifest, profile) → khớp; sửa câu "không commit", thêm mục dữ liệu trong gói nộp.
+- A-33: viết `docs/report/A_architecture.md` (kiến trúc, ServiceLoader, CLI, mã thoát, config, output, kiểm thử, hạn chế); cập nhật `.agent/ARCHITECTURE.md`.
+- A-06: sinh lại fixtures ở thư mục tạm → 7 file giống hệt bản trong repo.
+- A-07: README sửa cho khớp code; CONTRACTS và `fixtures/README.md` khớp.
+- Ghi danh sách việc còn lại của C, D, E vào `HANDOFF.md`.
+- A-30/A-31/A-34: thư mục giả lập gói nộp `goi nop thu/code` (jar + `config/config.json` + `train.arff`/`test.arff` thật, SHA-256 khớp B), JDK 21, 8 CPU, heap mặc định 4.034 MB. `run --train train.arff --test test.arff` mã 0, 295 s: J48 macro-F1 0,723588, train 219.483 ms, model 563.981 byte; RF macro-F1 0,755663, train 61.235 ms, model **52.709.257 byte**. Mọi metric và confusion trùng từng chữ số với `metrics.csv` của D; `config.used.json` = `config/config.json`. `predict` RF tuyệt đối từ thư mục khác (không `config/`) và J48 tương đối từ thư mục cha: mã 0, trùng 4.000/4.000 nhãn và xác suất.
+- Chạy lại `run` với `java -Xmx1g`: mã 0, 268 s, metric và `model_bytes` giống hệt lần heap 4 GB. README đổi gợi ý `-Xmx4g` thành `-Xmx1g` là đủ.
+- Report A mục 7 điền số trên.
 
 ### 2026-12-03 (tiếp) — Rà PR #8 của C (C-04) trên `dev`
 

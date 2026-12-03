@@ -13,8 +13,8 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | A-03 | `ari.config` (AppConfig, ConfigLoader, `--set`, `--seed`) | Xong (đã xác minh) | S: `ConfigLoaderTest`; V1: khóa config sai → mã 1 |
 | A-04 | `ari.cli` (Args, Cli 7 lệnh, Help) | Xong (đã xác minh) với module giả | S: `ArgsTest`, `CliTest`; V1: `--help` 0, lệnh sai 1, thiếu `--test` 1, thiếu file 2. Lệnh chạy thật cần B–E (xem A-20) |
 | A-05 | `ari.io` (PathResolver, OutputLayout, ArffData, ResultFiles, SequenceFiles, RunLog) | Xong (đã xác minh) | S: `PathResolverTest`, `ArffDataTest`, `CliTest` |
-| A-06 | `fixtures/` + `scripts/make_fixtures.py` | Đã viết, chưa xác minh | Fixture được test dùng (S) nhưng chưa chạy lại `make_fixtures.py` để so tính tất định |
-| A-07 | Tài liệu: README, CONTRACTS, REQUIREMENTS, fixtures/README | Đã viết, chưa xác minh | Chưa đối chiếu từng dòng với code ở phiên này |
+| A-06 | `fixtures/` + `scripts/make_fixtures.py` | Xong (đã xác minh) | 2026-12-03: chép script sang thư mục tạm, sinh lại; 7 file giống hệt `fixtures/` (so SHA-256 sau khi bỏ CR) |
+| A-07 | Tài liệu: README, CONTRACTS, REQUIREMENTS, fixtures/README | Xong (đã xác minh) | 2026-12-03: README sửa cho khớp code (`predict --kind`, `mine --token-map`, lệnh tái tạo dùng `.jsonl.gz`, cấu trúc thư mục); CONTRACTS khớp `ArffData`, `OutputLayout`, `ResultFiles`; số trong `fixtures/README.md` khớp file |
 | A-08 | Khởi tạo repo, nhánh `develop`, push | Đang làm | Repo đã có và đã push (log: commit `ee39bb1` rồi các merge của C). Còn lại: chọn nhánh mặc định, tạo `develop` nếu cần. Việc của người dùng; agent không làm git |
 | A-09 | Gửi `docs/CONTRACTS.md` cho nhóm | Chưa làm | Việc của người dùng |
 | A-10 | Harness: hook, settings, verify.sh, test_guard.py | Xong (đã xác minh) | `python scripts/test_guard.py` → `GUARD OK` (25 ca sau khi B thêm `ARI_ROLE`, 2026-12-02); V1 |
@@ -65,11 +65,11 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| A-30 | `mvn clean package`; chạy `run`, `predict`, `mine` qua jar: đường dẫn tương đối, tuyệt đối, dấu cách | Chưa làm | Smoke test hiện có chỉ phủ `--help`, lỗi tham số, `run`/`mine`/`profile` ở mức báo thiếu module |
-| A-31 | Kiểm dung lượng model `RANDOMFOREST` | Chưa làm | RF thật đã có. Trên fixture: 245.139 byte (J48 38.069). Trên ARFF thật: J48 563.981 byte (C đo, C-04); RF chưa đo (cần `run` hoặc `train --model rf`) |
-| A-32 | `data_sources.md` (cùng B) | Đang làm | B đã viết `data/data_sources.md` (nguồn, checksum, bảng `platform_group`); A còn rà lại |
-| A-33 | Phần report: kiến trúc, CLI | Chưa làm | Nguồn: `.agent/ARCHITECTURE.md` |
-| A-34 | Freeze: đối chiếu `metrics.csv` với `config.used.json` | Bị chặn | Cần kết quả thật của B–E (A-12 đã xong) |
+| A-30 | `mvn clean package`; chạy `run`, `predict`, `mine` qua jar: đường dẫn tương đối, tuyệt đối, dấu cách | Xong (đã xác minh) cho `run`, `predict`; `mine` chờ E | 2026-12-03, jar build lại (`VERIFY OK`), thư mục giả lập gói nộp `goi nop thu/code` (jar + `config/` + 2 ARFF thật): `run` tương đối mã 0 (295 s); `predict` RF bằng đường dẫn tuyệt đối từ thư mục khác không có `config/` mã 0; `predict` J48 tương đối từ thư mục cha mã 0; cả hai trùng 4.000/4.000 nhãn và xác suất với `run` |
+| A-31 | Kiểm dung lượng model `RANDOMFOREST` | Xong (đã xác minh) | ARFF thật, config mặc định (100 cây, không giới hạn độ sâu): RF **52.709.257 byte**, J48 563.981 byte (trùng số C). Fixture: RF 245.139, J48 38.069. Heap: mặc định 4 GB và `-Xmx1g` đều mã 0 (268 s), metric và dung lượng model giống hệt |
+| A-32 | `data_sources.md` (cùng B) | Xong (đã xác minh) | 2026-12-03: byte + SHA-256 ba file `output/data` khớp bảng; số khớp `cls_manifest.json`, `data_profile.json`. Sửa câu "không commit" (trái D-014), thêm mục "Dữ liệu trong gói nộp". Máy A không có raw nên chưa chạy lại từ raw |
+| A-33 | Phần report: kiến trúc, CLI | Xong (đã xác minh) | `docs/report/A_architecture.md`; câu về test đối chiếu `CliTest`, `ArffDataTest`; mục 7 dùng số chạy thật A-30/A-31. Thêm phần sequence khi E gộp |
+| A-34 | Freeze: đối chiếu `metrics.csv` với `config.used.json` | Xong cho phân loại; sequence chờ E | `config.used.json` = `config/config.json` (seed 42, J48 0.25/2, RF 100 cây). Metric và confusion holdout của máy A trùng từng chữ số với `output/classification/metrics.csv` của D (J48 0,723588; RF 0,755663) |
 
 ## Day 4 — Nộp
 

@@ -18,10 +18,10 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 
 ## Làm gì tiếp (theo thứ tự)
 
-1. Người dùng commit `.agent/` của lượt rà PR #8 (chỉ tài liệu).
-2. A-31: đo `RANDOMFOREST` trên ARFF thật (`train --model rf --train output/data/train.arff`; RF khoảng 1 phút theo số của D). J48 đã có số của C: 563.981 byte.
+1. Người dùng commit Day 3 của A (report A, README, `data_sources.md`, `.agent/`). Day 3 của A xong trừ phần dính E: A-30 (`mine`), A-34 (sequence).
+2. Quyết định đóng gói (A-42): model RF nặng 52,7 MB. Gói nộp có kèm `output/models/` không, hay người chấm tự chạy `run` (295 s) để sinh model? Hỏi người dùng/nhóm.
 3. A-26, A-27 (`shuffle_ratio`, ai dựng `sequences.txt`): cần người dùng quyết, bàn với E. Khi E gộp: `verify.sh`, A-21, kiểm lại A-14.
-4. Day 3–4: xem `.agent/PLAN.md`. A-34 (freeze) giờ đã có kết quả phân loại thật để đối chiếu với `config.used.json`.
+4. Day 4: xem `.agent/PLAN.md` (ghép report, clean-room Java 11, ZIP, demo). Thư mục giả lập gói nộp để thử lại: dựng như mục A-30 trong `TASKS.md`.
 
 ## Việc của người dùng (agent không làm được)
 
@@ -32,6 +32,29 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 - Gửi `docs/CONTRACTS.md` cho nhóm (A-09); lưu ý mục ARFF đã đổi (bỏ title) và mục `data_profile.json`.
 - Nhắc E chốt `Xbox 360 Kinect` (37 review, đang vào `Other`) và gộp `SequenceMiner` qua PR vào `dev`.
 - Nhắc C, D: ghi việc của mình vào `TASKS.md`/`PROGRESS.md` theo mục riêng, không chèn giữa bảng của A.
+
+## Việc còn lại của C, D, E (rà 2026-12-03, theo `docs/REQUIREMENTS.md` và doc phân công)
+
+**C** (C-01…C-04 xong, report `docs/report/C_classification.md` xong):
+- Sửa `scripts/j48_replay_ratings.py`: mô tả `--help` tiếng Việt có dấu gây `UnicodeEncodeError` khi output là pipe/file.
+- Tùy chọn: EXP-06 cho thấy ClassBalancer tăng macro-F1 (0,7299 so với 0,7277) và recall NonPositive (0,71 so với 0,52), nhưng cấu hình chốt vẫn tắt ClassBalancer. Report nên nói rõ lý do giữ hay đổi.
+
+**D** (RF, `WekaEvaluator`, EXP-02/EXP-04 đã có):
+- R11: EXP-05, tinh chỉnh RF `numIterations` × `maxDepth` trên 3-fold (theo `docs/EXPERIMENTS.md`), rồi chạy 10-fold cho cấu hình chọn.
+- R13 phần RF: ablation có/không ClassBalancer, bỏ 3 sao (C đã làm cho J48).
+- Error analysis trên holdout (doc phân công): ví dụ review bị đoán sai, nhất là NonPositive (recall RF chỉ 0,505).
+- Phần report của D (`docs/report/` chưa có file của D).
+- Unit test cho `RandomForestClassifier` và `WekaEvaluator`.
+- Cập nhật R11, R12 trong `docs/REQUIREMENTS.md` (đang ghi "Chưa làm").
+- Không commit `output/classification/` (file chỉ nối thêm).
+
+**E** (chưa có gì trên `dev`):
+- Chốt với A: A-26 (`shuffle_ratio` điền bằng cách nào) và A-27 (ai dựng `sequences.txt`/`token_map.csv` từ `output/data/seq_reviews.jsonl`).
+- Chốt `Xbox 360 Kinect` (37 review đang vào Other); nếu đổi thì B chạy lại `preprocess`.
+- R14: `SequenceMiner` (PrefixSpan tự cài, support theo user), đăng ký `META-INF/services/ari.core.SequenceMiner`, khớp `fixtures/toy_expected_patterns.csv` (18 pattern).
+- R15: sweep `minSupport` × `maxLength` và baseline xáo trộn (SEQ-01..03).
+- Đưa `docs/SEQUENCE_DESIGN.md` vào repo (CONTRACTS đang trỏ tới file này) và viết phần report của E.
+- PR chọn base `dev`.
 
 ## Việc của Người C, D (để người ghép biết)
 
