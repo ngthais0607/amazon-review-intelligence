@@ -1,2 +1,2 @@
-# Mỗi dòng là tên đầy đủ của một lớp cài đặt ari.core.ReviewClassifier.
-# Xem docs/CONTRACTS.md, mục "Đăng ký module".
+ari.classify.j48.J48Classifier
+ari.classify.rf.RandomForestClassifier

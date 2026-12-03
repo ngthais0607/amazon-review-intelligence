@@ -1,0 +1,22 @@
+{
+  "subset" : "SEQ",
+  "seed" : 42,
+  "source" : "Video_Games.jsonl.gz",
+  "filters" : [ "skip malformed or non-object JSON lines: 0", "drop records with missing or invalid rating/user_id/parent_asin/timestamp/verified_purchase: 0", "drop timestamp outside [1996-01-01, 2024-01-01) UTC: 0", "drop empty title + text after cleaning: 0", "drop duplicate user_id + parent_asin + timestamp (keep first occurrence): 53653", "keep users with >= data.seqMinReviewsPerUser=5 clean reviews: 114872 users", "random users (seed=42), data.seqUsers=5000: 5000 users, 44375 reviews", "platform_group from metadata categories[1]; parent_asin without metadata -> Other: 0 reviews" ],
+  "records_before" : 4624615,
+  "records_after" : 44375,
+  "created" : "2026-12-02T10:23:06.968528Z",
+  "users" : 5000,
+  "metadata_source" : "meta_Video_Games.jsonl.gz",
+  "metadata_products" : 137269,
+  "platform_mapping" : "E-2026-12-02 (data/data_sources.md, platform_group decided by member E)",
+  "platform_group_counts" : {
+    "PlayStation" : 12055,
+    "Xbox" : 7931,
+    "Nintendo" : 12226,
+    "PC" : 9405,
+    "Legacy" : 734,
+    "Accessories" : 24,
+    "Other" : 2000
+  }
+}

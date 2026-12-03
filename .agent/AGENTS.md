@@ -12,7 +12,7 @@ Bố cục (chi tiết ở `.agent/README.md`): toàn bộ tài liệu cho agent
 2. Đọc `.agent/PROGRESS.md` (tiến độ thật, bằng chứng) và `.agent/TASKS.md` (việc nào đã xác minh, việc nào chưa).
 3. Đọc `.agent/ARCHITECTURE.md` và `.agent/DECISIONS.md` trước khi đụng vào cấu trúc hoặc interface. `.agent/PLAN.md` cho lộ trình và mốc.
 4. **Đối chiếu với source code hiện tại**, không tin tài liệu một cách mù quáng:
-   - `bash scripts/verify.sh` (build, 35 test, smoke test jar). Nếu kết quả khác `.agent/PROGRESS.md`, tài liệu đã cũ: sửa tài liệu trước khi làm việc khác.
+   - `bash scripts/verify.sh` (build, 39 test, smoke test jar). Nếu kết quả khác `.agent/PROGRESS.md`, tài liệu đã cũ: sửa tài liệu trước khi làm việc khác.
    - `src/main/resources/META-INF/services/*`: xem B–E đã đăng ký module thật chưa.
    - `git status` và `git diff` nếu repo đã có git (hiện chưa; xem `.agent/HANDOFF.md`).
 5. Ghi một dòng "phiên bắt đầu" vào `.agent/PROGRESS.md` (nhật ký phiên) kèm kết quả đối chiếu: khớp hay lệch.

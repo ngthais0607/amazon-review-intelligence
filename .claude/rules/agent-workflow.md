@@ -25,7 +25,7 @@ Rồi đối chiếu với code: `bash scripts/verify.sh`. Hoàn thành hoặc �
 ## Tầng 3 — Không được làm
 
 - Không chạy `git init`, `git commit`, `git push` hay đổi nhánh; máy này không dùng git qua agent.
-- Không sửa code của người khác: `ari.data` (B), `ari.classify.j48` (C), `ari.classify.rf`, `ari.eval` (D), `ari.sequence` (E). Lỗi ở đó thì báo, không tự sửa.
+- Không sửa code của người khác: `ari.data` (B), `ari.classify.j48` (C), `ari.classify.rf`, `ari.eval` (D), `ari.sequence` (E). Lỗi ở đó thì báo, không tự sửa. "Người khác" tính theo vai trò của máy đang dùng: biến `ARI_ROLE` (A–E, mặc định A) đặt trong `.claude/settings.local.json` (không commit); package của chính vai trò đó được sửa. Ví dụ máy của B: `ARI_ROLE=B`, được sửa `ari.data`.
 - Không sửa `Cli.java` để gắn module. Module nối vào CLI chỉ qua `ServiceLoader`: thêm một dòng tên lớp vào `src/main/resources/META-INF/services/ari.core.<Interface>`.
 - Không đổi interface trong `ari.core`, schema ARFF, cột CSV hay tên file output nếu chưa cập nhật `docs/CONTRACTS.md` trong cùng thay đổi và báo cả nhóm.
 - Không tự ý đổi kiến trúc: muốn đổi thì ghi đề xuất vào `.agent/DECISIONS.md` và hỏi người dùng trước.

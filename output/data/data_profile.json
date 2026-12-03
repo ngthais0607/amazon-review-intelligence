@@ -1,0 +1,201 @@
+{
+  "source" : "Video_Games.jsonl.gz",
+  "created" : "2026-12-02T10:22:06.411956Z",
+  "read" : {
+    "totalLines" : 4624615,
+    "validJsonRecords" : 4624615,
+    "malformedRecords" : 0,
+    "emptyLines" : 0,
+    "invalidRecords" : 0
+  },
+  "records" : 4624615,
+  "fields" : {
+    "rating" : {
+      "expectedType" : "number",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "title" : {
+      "expectedType" : "string",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "text" : {
+      "expectedType" : "string",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "images" : {
+      "expectedType" : "array",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "asin" : {
+      "expectedType" : "string",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "parent_asin" : {
+      "expectedType" : "string",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "user_id" : {
+      "expectedType" : "string",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "timestamp" : {
+      "expectedType" : "integer",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "helpful_vote" : {
+      "expectedType" : "integer",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    },
+    "verified_purchase" : {
+      "expectedType" : "boolean",
+      "present" : 4624615,
+      "missing" : 0,
+      "wrongType" : 0
+    }
+  },
+  "rating" : {
+    "distribution" : {
+      "1.0" : 589519,
+      "2.0" : 249878,
+      "3.0" : 340086,
+      "4.0" : 617251,
+      "5.0" : 2827881
+    },
+    "invalid" : 0
+  },
+  "label" : {
+    "Positive" : 3445132,
+    "NonPositive" : 1179483
+  },
+  "reviewTextTokens" : {
+    "definition" : "tokens of cleaned text without title, same as ARFF text_length",
+    "emptyTitleAndText" : 0,
+    "min" : 0,
+    "max" : 5931,
+    "mean" : 56.24,
+    "p50" : 24,
+    "p90" : 127,
+    "p99" : 530
+  },
+  "timestamp" : {
+    "unit" : "epoch_millis_utc",
+    "min" : 911332729000,
+    "max" : 1694509355529,
+    "minIso" : "1998-11-17T19:58:49Z",
+    "maxIso" : "2023-09-12T09:02:35.529Z",
+    "outOfRange1996to2023" : 0,
+    "byYear" : {
+      "1998" : 6,
+      "1999" : 458,
+      "2000" : 4825,
+      "2001" : 10832,
+      "2002" : 14349,
+      "2003" : 14130,
+      "2004" : 15269,
+      "2005" : 16678,
+      "2006" : 16467,
+      "2007" : 28768,
+      "2008" : 39522,
+      "2009" : 50899,
+      "2010" : 64491,
+      "2011" : 90309,
+      "2012" : 112097,
+      "2013" : 249524,
+      "2014" : 323573,
+      "2015" : 410413,
+      "2016" : 390297,
+      "2017" : 364174,
+      "2018" : 379551,
+      "2019" : 447400,
+      "2020" : 521319,
+      "2021" : 479602,
+      "2022" : 399148,
+      "2023" : 180514
+    }
+  },
+  "users" : {
+    "distinct" : 2766656,
+    "countMethod" : "64-bit hash of user_id",
+    "maxReviewsPerUser" : 664,
+    "reviewsPerUser" : {
+      "1" : 1997753,
+      "2" : 429735,
+      "3" : 148841,
+      "4" : 72585,
+      "5" : 36437,
+      "6" : 23247,
+      "7" : 13883,
+      "8" : 10207,
+      "9" : 6951,
+      "10" : 5183,
+      "11" : 3653,
+      "12" : 3139,
+      "13" : 2249,
+      "14" : 1810,
+      "15" : 1493,
+      "16" : 1236,
+      "17" : 982,
+      "18" : 862,
+      "19" : 690,
+      "20" : 592,
+      "21" : 504,
+      "22" : 446,
+      "23" : 359,
+      "24" : 348,
+      "25" : 275,
+      "26" : 250,
+      "27" : 223,
+      "28" : 227,
+      "29" : 175,
+      "30" : 182,
+      "31" : 146,
+      "32" : 134,
+      "33" : 122,
+      "34" : 111,
+      "35" : 108,
+      "36" : 98,
+      "37" : 78,
+      "38" : 80,
+      "39" : 68,
+      "40" : 65,
+      "41" : 50,
+      "42" : 65,
+      "43" : 54,
+      "44" : 55,
+      "45" : 54,
+      "46" : 52,
+      "47" : 35,
+      "48" : 31,
+      "49" : 35,
+      "50" : 30,
+      ">50" : 668
+    },
+    "withAtLeastMinReviews" : {
+      "minReviews" : 5,
+      "users" : 117742,
+      "reviews" : 1030529
+    }
+  },
+  "duplicates" : {
+    "key" : "user_id + parent_asin + timestamp",
+    "records" : 53653
+  }
+}

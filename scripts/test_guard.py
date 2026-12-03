@@ -34,6 +34,16 @@ CASES = [
      {"file_path": SRC + "main/resources/META-INF/services/ari.core.Evaluator"}, "allow"),
 ]
 
+# Ca theo vai tro (ARI_ROLE): nguoi B sua duoc ari.data, van bi chan code cua C-E.
+ROLE_CASES = [
+    ("B", "B sua ari.data", "Write", {"file_path": SRC + "main/java/ari/data/X.java"}, "allow"),
+    ("B", "B sua test ari.data", "Edit", {"file_path": SRC + "test/java/ari/data/XTest.java"}, "allow"),
+    ("B", "B sua ari.sequence (E)", "Edit", {"file_path": SRC + "main/java/ari/sequence/P.java"}, "deny"),
+    ("B", "B sua ari.eval (D)", "Edit", {"file_path": SRC + "main/java/ari/eval/E.java"}, "deny"),
+    ("B", "B van khong git ghi", "Bash", {"command": "git " + "push"}, "deny"),
+    ("b", "ARI_ROLE chu thuong", "Edit", {"file_path": SRC + "main/java/ari/data/X.java"}, "allow"),
+]
+
 
 def classify(proc):
     if proc.returncode == 2:
@@ -47,12 +57,23 @@ def classify(proc):
     return "allow" if proc.returncode == 0 else "?exit%d" % proc.returncode
 
 
+def run_guard(payload, role):
+    env = dict(os.environ)
+    env.pop("ARI_ROLE", None)  # CASES kiem hanh vi mac dinh (vai tro A)
+    if role:
+        env["ARI_ROLE"] = role
+    return subprocess.run([sys.executable, GUARD], input=payload, env=env,
+                          capture_output=True, text=True, encoding="utf-8")
+
+
 def main():
     bad = 0
-    for name, tool, tool_input, expected in CASES:
+    cases = [(None,) + c for c in CASES] + ROLE_CASES
+    for role, name, tool, tool_input, expected in cases:
+        if role:
+            name = "[ARI_ROLE=%s] %s" % (role, name)
         payload = json.dumps({"tool_name": tool, "tool_input": tool_input})
-        proc = subprocess.run([sys.executable, GUARD], input=payload,
-                              capture_output=True, text=True, encoding="utf-8")
+        proc = run_guard(payload, role)
         got = classify(proc)
         ok = got == expected
         bad += 0 if ok else 1
