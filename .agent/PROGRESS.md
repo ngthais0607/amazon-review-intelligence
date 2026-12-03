@@ -18,6 +18,15 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 
 ## Nhật ký phiên
 
+### 2026-12-03 (tiếp 3) — Bản nháp report tổng (A-40)
+
+Đã làm:
+- `docs/report/report.docx`: report tiếng Anh theo template "Data Mining Project Report" (Introduction, Pre-Processing, Classification, Improvement, Evaluation, Sequential Pattern Mining, Conclusions, References, Appendix, Submission Checklist), viết như dự án đã xong; số liệu lấy từ report B, C, `output/classification/metrics.csv` của D và lượt chạy thật của A.
+- Chỗ chưa có: khung vàng `TODO — Owner: X` trong bài và bảng "Draft status" ở đầu (xóa trước khi xuất `report.pdf`).
+- Kiểm: Word 16 mở được, xuất PDF 14 trang, xem từng trang; không có bảng/khung bị cắt ngang trang.
+- Người dùng quyết: report.docx không lên git; thêm `docs/report/report.docx` và file khóa `~$*.docx` của Word vào `.gitignore`.
+- Chưa xong: phần của D (EXP-05, ablation RF, error analysis) và toàn bộ phần E; hình của B còn nhãn tiếng Việt.
+
 ### 2026-12-03 (tiếp 2) — Day 3 của A, phần không phụ thuộc E
 
 Đã làm:

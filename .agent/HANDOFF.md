@@ -18,7 +18,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 
 ## Làm gì tiếp (theo thứ tự)
 
-1. Người dùng commit Day 3 của A (report A, README, `data_sources.md`, `.agent/`). Day 3 của A xong trừ phần dính E: A-30 (`mine`), A-34 (sequence).
+1. Day 3 của A đã commit và push (`cc816a3`). Bản nháp report tổng `docs/report/report.docx` (A-40) **không lên git** (người dùng quyết 2026-12-03, đã thêm vào `.gitignore`); gửi file trực tiếp cho nhóm: mỗi người điền khung vàng `TODO — Owner: <mình>`. Day 3 của A xong trừ phần dính E: A-30 (`mine`), A-34 (sequence).
 2. Quyết định đóng gói (A-42): model RF nặng 52,7 MB. Gói nộp có kèm `output/models/` không, hay người chấm tự chạy `run` (295 s) để sinh model? Hỏi người dùng/nhóm.
 3. A-26, A-27 (`shuffle_ratio`, ai dựng `sequences.txt`): cần người dùng quyết, bàn với E. Khi E gộp: `verify.sh`, A-21, kiểm lại A-14.
 4. Day 4: xem `.agent/PLAN.md` (ghép report, clean-room Java 11, ZIP, demo). Thư mục giả lập gói nộp để thử lại: dựng như mục A-30 trong `TASKS.md`.

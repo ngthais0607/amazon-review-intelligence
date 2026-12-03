@@ -75,7 +75,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| A-40 | Ghép report từ 5 phần | Chưa làm | |
+| A-40 | Ghép report từ 5 phần | Đang làm | Bản nháp tiếng Anh `docs/report/report.docx` (14 trang, theo template của môn) đã viết đủ 8 mục + Appendix + Checklist bằng số liệu thật của B, C, D, A; chỗ thiếu là khung vàng `TODO — Owner: X` và bảng Draft status ở đầu (A: ID/tên, PDF, ZIP; B: nhãn tiếng Anh hình 1, 2, 4, 5; C: lý do tắt ClassBalancer; D: EXP-05, ablation RF, error analysis; E: toàn bộ mục 6, kết luận sequence, số test). Đã mở bằng Word, xuất PDF kiểm bố cục. File không lên git (`.gitignore`), gửi nhóm trực tiếp |
 | A-41 | Clean-room test trên máy khác (Java đúng máy chấm) | Chưa làm | Chưa kiểm jar với Java 11 thật; máy này chỉ có JDK 21 |
 | A-42 | ZIP `MemberIDs_Names/` (không file raw) | Chưa làm | |
 | A-43 | Mock demo, nộp | Chưa làm | |
