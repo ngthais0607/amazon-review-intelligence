@@ -117,3 +117,4 @@ Sinh ở `output/data/` (không commit), từ thư mục gốc project, config m
 | `seq_reviews.jsonl` | E | 6,019,792 | `a8c57e2dcd77b439e699376edc292fdf591acfebff622f78fb5114baa082b4d2` |
 
 `seq_reviews.jsonl` sinh theo bảng `platform_group` của E (`E-2026-12-02`); đổi bảng thì sinh lại và cập nhật checksum. `train.arff`/`test.arff` không phụ thuộc bảng này. Bản ARFF ngày 2026-12-02 sau leakage audit (text không title, lấy mẫu phân tầng) **thay thế** bản đầu tiên (`093265a6…`/`b8a17898…`); C, D phải dùng bản mới.
+

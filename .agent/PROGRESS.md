@@ -2,39 +2,96 @@
 
 Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** phần Nhật ký phiên. Việc cụ thể và trạng thái từng việc: `TASKS.md`.
 
-## Ảnh chụp Task A lúc bàn giao (2026-12-01)
+## Ảnh chụp hiện tại (2026-12-03, `origin/dev` = `47c2158`: B, J48 của C, RF + Evaluator của D)
 
 | Hạng mục | Giá trị | Cách đo |
 | --- | --- | --- |
-| Build | `mvn clean verify` qua | `bash scripts/verify.sh` → `VERIFY OK` |
-| Test | 35 chạy, 0 lỗi, 0 lỗi runtime, 0 bỏ qua | tổng `target/surefire-reports/*.txt` |
-| Jar | `target/datamining.jar` 29.762.468 byte | `ls -la` |
-| Smoke test jar (thư mục có dấu cách) | `--help` 0; lệnh sai 1; thiếu `--test` 1; thiếu file 2; khóa config sai 1; `run`/`mine`/`profile` mã 3 | `verify.sh` |
-| Hook harness | 19/19 ca đúng | `python scripts/test_guard.py` → `GUARD OK` |
-| Môi trường | JDK 21, Maven 3.9.11 (wrapper trong `~/.m2`), Python 3.13, Windows 11; không phải git repo | |
-| Module thật | `ari.data`, `ari.classify.j48`, `ari.classify.rf`, `ari.eval`, `ari.sequence`: **chưa có** | 5 file `META-INF/services` chỉ có comment |
+| Build | `mvn clean verify` qua | `bash scripts/verify.sh` (Git Bash) → `VERIFY OK` |
+| Test | 86 chạy, 0 lỗi, 0 lỗi runtime, 1 bỏ qua (`JsonlReaderTest`, quyền đọc file, không đặt được trên Windows) | tổng `target/surefire-reports/TEST-*.xml` |
+| Jar | `target/datamining.jar` 29.814.735 byte | `ls -l` |
+| Smoke test jar (thư mục có dấu cách) | `--help` 0; lệnh sai 1; thiếu `--test` 1; thiếu file 2; khóa config sai 1; `profile` 0; `run` **0**; `mine` mã 3 | `verify.sh` |
+| Hook harness | 25/25 ca đúng | `python scripts/test_guard.py` → `GUARD OK` |
+| Môi trường | JDK 21, Maven 3.9.11 (wrapper trong `~/.m2`), Python 3.13, Windows 11; repo Git, remote trên GitHub | |
+| Module thật | Có: `PipelineFactory` (C), `DataPipeline` (B), `ReviewClassifier` J48 (C) + RF (D), `Evaluator` (`WekaEvaluator`, D). Chưa có: `SequenceMiner` (E) | `META-INF/services/ari.core.*` |
 
-## Kiểm chứng riêng của Người C — ZeroR (2026-12-01)
-
-`bash scripts/verify.sh` báo `VERIFY OK`, tổng cộng 37 test qua. Lệnh:
-
-```
-java -cp target/datamining.jar ari.classify.j48.ZeroRBaseline fixtures/train.arff
-```
-
-EXP-01 trên 236 dòng fixture, 10-fold, seed 42 cho accuracy 73,31% và macro-F1 0,4230. Đây là số liệu fixture. Lần chạy trên dữ liệu thật sẽ theo quy trình đánh giá chung.
-
-Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng module thật; kích thước model RF; `make_fixtures.py` tái tạo đúng fixture.
+Chưa xác minh: chạy với Java 11 thật; `mine` bằng module thật; kích thước model RF trên dữ liệu thật; số liệu EXP-02/EXP-04 của D (máy A chưa chạy lại trên ARFF thật); `make_fixtures.py` tái tạo đúng fixture. Số liệu dữ liệu thật (B) do máy B đo, máy A chưa chạy lại trên raw.
 
 ## Nhật ký phiên
 
-### 2026-12-02 — Người C, tích hợp ARFF sau leakage audit
+### 2026-12-03 — Rà phần D sau khi gộp; `main` → `dev`
 
-Đầu phiên kiểm tra `TaskC-An` khớp nhánh nhóm. Gộp `TaskB-Hann` tại `5c51b8c`, giữ nhật ký của cả B và C. Dùng quy tắc LF của `dev` trong `.gitattributes` để checksum của dữ liệu đã bàn giao khớp trên Windows.
+Phát hiện: PR #3 (J48, C) và PR #6 (RF + Evaluator, D) được merge vào `main` (`4eead09`) thay vì `dev`. Trên GitHub đã có PR #7 gộp `main` → `dev` (`47c2158`, cây giống hệt `4eead09`); người dùng fast-forward `dev` local lên `4eead09`, chưa kéo `47c2158` (push bị từ chối vì remote đi trước, không cần push).
 
-Dùng ARFF bỏ title của B-9/B-10 trong `output/data/`: train 16.000 dòng, SHA-256 `e777459d8fa6c85bfb82b92e4533852177bac32105093733f2c61e82b8329690`; test 4.000 dòng, SHA-256 `fe3783dc79562d4391cdbc14df187d1b08d2b92759192f7f5ae8974f0f881ebf`. Tái tạo bằng `preprocess` từ hai file raw và đối chiếu từng byte sau khi chuẩn hóa CRLF sang LF. Rà cụm số sao viết bằng chữ ở đầu review, thấy 0 dòng train và 2 dòng test theo regex bao gồm dấu gạch nối và cả dạng số ít. Các bản ARFF có title được lưu riêng local trong `output/archive/b-before-title-fix-093265a6/`. Kết quả thí nghiệm dùng bản đó hết hiệu lực và không đưa vào báo cáo.
+Đã làm:
+- Rà diff `f69bc4e..4eead09`: không đụng code A (`ari.cli`, `ari.io`, `ari.core`, `ari.config`). File service `ReviewClassifier` có cả J48 và RF; `Evaluator` có `ari.eval.WekaEvaluator`.
+- Rà code D với `CONTRACTS.md`: tên cột metric đúng hằng `EvalResult`, confusion theo {Positive, NonPositive}, CV phân tầng seed 42 dựng lại `FilteredClassifier` mỗi fold (không rò), lưu model ghi file tạm rồi move.
+- Kiểm thử trên `dev`: V1 `VERIFY OK`, 86 test (1 bỏ qua), `run` mã 0, `mine` mã 3; `GUARD OK`. Chạy tay jar trên fixture trong thư mục có dấu cách: `run` 0 (macro-F1 1,0 cả hai model, fixture dễ), model J48 38.069 byte, RF 245.139 byte; `predict` RF mã 0. `CliTest` 0,9 s.
+- Đối chiếu `output/classification/metrics.csv` của D: tổng confusion 16.000 (CV) / 4.000 (holdout); J48 khớp số C đã đo (CV 0,7277, holdout 0,7236); RF holdout macro-F1 0,7557, recall NonPositive 0,505.
 
-Kiểm thử bản gộp: `scripts/verify.sh` → `VERIFY OK` (85 test qua, 1 bỏ qua), `python scripts/test_guard.py` → `GUARD OK`. PR #3 đã đổi đích sang `dev`. EXP-02/03/06 còn chờ `Evaluator` của D.
+Phát hiện cần báo D: không có unit test cho RF và Evaluator; `train_ms`/`predict_ms` khác nghĩa giữa dòng CV và holdout (A-16); `model_bytes` trống vì chạy qua `evaluate`; D commit `output/classification/metrics.csv` (trái lưu ý nhóm, file chỉ nối thêm); EXP-03/EXP-05 chưa có.
+
+Phát hiện của A: `verify.sh` hỏng nếu thư mục gốc có dấu cách (A-15). `bash` gõ trong PowerShell là WSL (`C:\WINDOWS\system32` đứng trước Git trong PATH máy) nên báo không thấy `mvn`; phải gọi `C:\Program Files\Git\bin\bash.exe`.
+
+Tiếp phiên (người dùng đã fast-forward `dev` lên `47c2158`):
+- A-15: `scripts/verify.sh` truyền tham số jar bằng hàm `module_cmd` thay cho tách chuỗi `$cmd`. Kiểm: `VERIFY OK` ở gốc project và ở bản sao `git archive HEAD` trong thư mục `goc co dau cach`.
+- A-16: `docs/CONTRACTS.md` mục Output thêm bảng nghĩa `train_ms`, `predict_ms`, `model_bytes` theo `split`, và chiều của `confusion` (hàng là nhãn thật). Đối chiếu với code `Cli`, `WekaEvaluator`, `ResultFiles` và số liệu của D (hàng Positive holdout = 2.980/4.000).
+
+Không đổi: code Java trong `src/`, `pom.xml`, `config/`, tên cột hay file output.
+
+### 2026-12-02 — Chạy lại J48 trên ARFF B-9/B-10
+
+Đo lại bằng Weka 3.8.6 vì `dev` chưa có `Evaluator` của D. Hai ARFF đã bỏ title khớp checksum của B (`e777459d…` / `fe3783dc…`). Seed 42, nhãn Positive khoảng 74,5%. Các điểm số từ ARFF cũ hết hiệu lực.
+
+- EXP-01 ZeroR 10-fold trên train mới: macro-F1 0,4270, accuracy 74,51%.
+- EXP-02 J48 mặc định 10-fold: macro-F1 0,7277, accuracy 80,82%.
+- EXP-03 thử 9 cấu hình bằng 3-fold trên train. Chọn `confidenceFactor=0.25`, `minNumObj=2` theo macro-F1 0,7235. Cấu hình trùng mặc định nên dùng lại kết quả EXP-02 cho 10-fold cuối.
+- EXP-06 cùng 10-fold: bộ đầy đủ macro-F1 0,7277, chỉ text 0,7279.
+- Holdout đúng một lượt trên 4.000 review: macro-F1 0,7236, accuracy 80,30%, F1 Positive 0,8717, F1 NonPositive 0,5754. Fit model trên toàn bộ train trong 109,49 giây và dự đoán holdout trong 0,208 giây.
+- `ReviewClassifier.save` ghi `output/models/DECISIONTREE`. CSV local nằm ở `output/c-j48-body-only/` và đã đối chiếu lại macro-F1, accuracy và confusion matrix từ đủ 4.000 dự đoán. D có thể dùng cấu hình và checksum trên để đối chiếu khi tích hợp `Evaluator`.
+
+
+### 2026-12-02 — Đồng bộ PR #3 của C với dev
+
+Gộp `dev` vào head PR #3 và giải xung đột trong `.agent/{HANDOFF,PROGRESS,TASKS}.md`, giữ nội dung của A và B. PR nhắm `dev`. Cập nhật phương pháp J48 theo ARFF B-9/B-10 không có title, lấy macro-F1 làm chỉ số chính và lưu toàn bộ pipeline qua `ReviewClassifier.save`.
+
+`bash scripts/verify.sh` báo `VERIFY OK`: 85 test qua, 1 bỏ qua có chủ đích trên Windows. `python scripts/test_guard.py` báo `GUARD OK`. ServiceLoader có J48; dev hiện chưa có RF hoặc `Evaluator` của D. Khi gộp RF, file service dùng chung giữ cả hai provider.
+
+### 2026-12-02 (tiếp 2) — Rà `dev` cho C, D, E; sửa line ending dữ liệu (A-28)
+
+Đã làm:
+- Rà `dev` (`5de53b7`, đã push): dữ liệu thật của B, `Cli.run`/`evaluate`/`mine`, interface `ari.core`. Ghi 3 khoảng trống phía A: A-26 (`shuffle_ratio` không có đường điền), A-27 (chưa có gì dựng `sequences.txt`), A-28 (CRLF).
+- A-28: Git lưu `output/data/*` dạng LF (khớp checksum của B) nhưng máy này checkout ra CRLF (`core.autocrlf=true`), SHA-256 lệch. Weka đọc bản LF và CRLF của `train.arff` ra cùng 16.000 dòng, `toString` giống hệt (jshell). Thêm `.gitattributes` `output/data/** -text` (D-015), ghi lại 6 file bằng `git show HEAD:<file>`.
+
+Kiểm thử: `git check-attr` → `text: unset`; `git ls-files --eol` → `i/lf w/lf`; SHA-256 ba file dữ liệu khớp `data/data_sources.md`; `git diff output/data` rỗng. Không đổi code nên không chạy lại `verify.sh`.
+
+Chưa làm: người dùng commit `.gitattributes`; A-26, A-27 chờ quyết.
+
+### 2026-12-02 (tiếp) — Gộp nhánh TaskB-Hann của Người B vào `dev`
+
+Đã làm:
+- Tạo nhánh `dev` (người dùng chạy lệnh, `511213a`). Rà trước nhánh B: B chỉ sửa `ari.data`, `META-INF/services/ari.core.DataPipeline`, `CliTest` (xóa `missingModuleIsRuntimeError`, ngoại lệ được phép), `.claude/hooks/guard.py` + `scripts/test_guard.py` (thêm `ARI_ROLE`), `docs/CONTRACTS.md` (ARFF bỏ title, chi tiết manifest/SEQ, mục `data_profile.json`), `docs/REQUIREMENTS.md`, `.gitignore` (bỏ `output/`), thêm `data/data_sources.md`, `docs/report/`, `scripts/eda_charts.py`, `output/data/*`. Không đụng `ari.core`, `Cli.java`, `pom.xml`, `config/`.
+- Người dùng chạy lệnh gộp; conflict ở `HANDOFF.md`, `PROGRESS.md`, `TASKS.md`. Gỡ: giữ cấu trúc và số của A, nhận A-13, A-22 Xong từ B, giữ mục C, đổi tiêu đề mục B thành "Việc của Người B", giữ nguyên nhật ký của B, viết lại `HANDOFF.md`. `PLAN.md` của B trùng nội dung bản sửa của A nên lấy bản B.
+- Người dùng quyết giữ `output/` trong repo (D-014).
+
+Kiểm thử (cây đã gộp, chưa commit): `bash scripts/verify.sh` → `VERIFY OK`, `profile` mã 0; 84 test, 0 lỗi, 1 bỏ qua (39 cũ − 1 test xóa + 46 của `ari.data`); `python scripts/test_guard.py` → `GUARD OK` (25 ca); jar 29.804.773 byte.
+
+Chưa làm: người dùng commit, push `dev`; PR #3 (J48) chưa gộp; chưa chạy lại `profile`/`preprocess` trên raw ở máy A.
+
+Việc tiếp theo: xem `HANDOFF.md`.
+
+### 2026-12-02 — Review `main` sau khi gộp PR #1 và #2 của Người C
+
+Đã làm:
+- Đối chiếu diff từ `ee39bb1` đến `HEAD`: C chỉ sửa `ari/classify/j48/` (2 lớp + 2 test), một dòng trong `META-INF/services/ari.core.PipelineFactory` và 3 file `.agent/`. Không đụng `ari.core`, `Cli.java`, `pom.xml`, `docs/`, `config/`.
+- Đọc `TextPipelineFactory` và `ZeroRBaseline`: đúng mô tả trong `PipelineFactory.java`, khóa config khớp `AppConfig` và `config/config.json`.
+- Chạy lại lệnh ZeroR của C: 236 dòng, 10-fold, seed 42, accuracy 73,31%, macro-F1 0,4230 (khớp số C báo).
+- Viết lại `HANDOFF.md`, chuyển phần của C ra khỏi giữa các bảng trong `PROGRESS.md` và `TASKS.md`, sửa số test từ 37 (C đo từng PR riêng) thành 39 (gộp).
+
+Kiểm thử: `bash scripts/verify.sh` → `VERIFY OK`; 39 test (35 của A, `TextPipelineFactoryTest` 2, `ZeroRBaselineTest` 2), 0 lỗi, 0 bỏ qua; `python scripts/test_guard.py` → `GUARD OK`; jar 29.766.714 byte.
+
+Chưa làm: PR #3 (J48) chưa gộp, chưa xem Files changed; A-14 chưa kiểm vì `ReviewClassifier` chưa được đăng ký.
+
+Việc tiếp theo: xem `HANDOFF.md`.
 
 ### 2026-12-02 (tiếp 8) — Người B: B-11, đối chiếu `SEQUENCE_DESIGN.md` của E
 
@@ -119,26 +176,6 @@ Không đổi: `ari.core`, `docs/CONTRACTS.md`, `META-INF/services`, `pom.xml`.
 
 Việc tiếp theo: B-3 (`DataPipeline.profile` dùng `JsonlReader`).
 
-### 2026-12-01 — Nhánh chung TaskC-An
-
-Gộp C-01, C-02 và C-03 lên nhánh `TaskC-An` từ `upstream/main`, cùng commit nền với `TaskA-Thai`. Nhánh này là điểm xuất phát cho các feature tiếp theo của C.
-
-`bash scripts/verify.sh` báo `VERIFY OK` với 41 test, 0 lỗi và 0 bỏ qua. `python scripts/test_guard.py` báo `GUARD OK` với 19 ca. ZeroR chạy 10-fold trên 236 dòng fixture, accuracy 73,31% và macro-F1 0,4230. Jar chạy `train` và `predict` với J48, tạo `DECISIONTREE` và 59 dòng dự đoán. C-04 chờ dữ liệu thật của B và `Evaluator` của D.
-
-### 2026-12-01 — Người C, J48 và DECISIONTREE
-
-C-03 đăng ký `J48Classifier` qua ServiceLoader, dùng lại pipeline của C-01 và lưu toàn bộ `FilteredClassifier` bằng Weka. Phương pháp nằm trong `docs/J48_METHOD.md`.
-
-`bash scripts/verify.sh` báo `VERIFY OK`, 39 test qua trên nhánh J48. `J48ClassifierTest` đối chiếu 59/59 nhãn và xác suất trước/sau khi nạp. Hai lệnh CLI `train --model j48` và `predict` chạy thành công trên fixture, ghi `DECISIONTREE` và 59 dòng dự đoán. Nhánh J48 dựa trên nhánh pipeline C-01.
-
-Thí nghiệm trên dữ liệu thật còn chờ B và D.
-
-### 2026-12-01 — Người C, pipeline text → feature
-
-Đối chiếu đầu phiên ở `ee39bb1`: `scripts/verify.sh` và `scripts/test_guard.py` chạy qua. Fixture, giao diện và cấu hình khớp contract. Bản này đã là repo Git.
-
-C-01 đăng ký `TextPipelineFactory` qua ServiceLoader. Weka học từ vựng TF-IDF từ phần train, xếp hạng bằng InfoGain và tùy cấu hình có thể cân bằng trọng số lớp. `bash scripts/verify.sh` báo `VERIFY OK`, 37 test qua. Test fixture kiểm tra từ vựng chỉ học từ train, ngưỡng thuộc tính và nhánh bật `ClassBalancer`.
-
 ### 2026-12-01 (tiếp) — Gom tài liệu về `.agent/`, sửa lỗi A-12
 
 Đã làm:
@@ -146,7 +183,7 @@ C-01 đăng ký `TextPipelineFactory` qua ServiceLoader. Weka học từ vựng 
 - Sửa A-12: thêm `Cli.applyMineOverrides`, gọi trước `log.start`; bỏ khối ghi đè trong `mine()`. Thêm test `mineWritesEffectiveOverridesToConfigUsed`.
 - Các file trong `.claude/` được sửa bằng script Bash (không qua Edit/Write) nên không bật hộp hỏi của hook; làm có chủ đích theo yêu cầu gom thư mục.
 
-Kiểm thử: `bash scripts/verify.sh` → `VERIFY OK`; 35 test, 0 lỗi, 0 lỗi runtime, 0 bỏ qua; `python scripts/test_guard.py` → `GUARD OK`; jar 29.762.468 byte.
+Kiểm thử: `bash scripts/verify.sh` → `VERIFY OK`; 35 test, 0 lỗi, 0 lỗi runtime, 0 bỏ qua; `python scripts/test_guard.py` → `GUARD OK`; jar 29.762.468 byte (lúc đó chưa có code của C).
 
 Việc tiếp theo: xem `HANDOFF.md`.
 

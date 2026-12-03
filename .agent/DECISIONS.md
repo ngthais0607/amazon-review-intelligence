@@ -55,10 +55,22 @@ Các mục D-001 đến D-009 ghi lại quyết định **đã có sẵn trong c
 - Kiểm: `python scripts/test_guard.py` (19 ca).
 
 ## D-012 | Agent không chạy git ghi | Đã chốt (CLAUDE.md) 
-- Người dùng làm `git init`, commit, push. Repo hiện không phải git repository.
+- Người dùng làm mọi thao tác ghi (commit, push, tạo nhánh, gộp PR). Agent chỉ đọc (`status`, `diff`, `log`). Cập nhật 2026-12-02: repo đã là git repository, có remote trên GitHub.
 
 ## D-013 | Gom toàn bộ tài liệu agent vào thư mục `.agent/` | Đã chốt (theo yêu cầu người dùng) | 2026-12-01
 - Thay thế D-010 (bố cục `docs/context/` + `docs/state/` + `AGENTS.md` ở gốc, hiện sai nơi).
 - Quyết định: 8 file phẳng trong `.agent/`: `AGENTS`, `README` (mục lục), `ARCHITECTURE`, `PLAN`, `DECISIONS` (ổn định), `TASKS`, `PROGRESS`, `HANDOFF` (đổi mỗi phiên). `docs/CONTRACTS.md` và `docs/REQUIREMENTS.md` giữ nguyên. Ở gốc chỉ còn `AGENTS.md` ngắn trỏ vào `.agent/AGENTS.md`.
 - Lý do: người dùng muốn một thư mục duy nhất; gốc repo gọn. Giữ `AGENTS.md` mỏng ở gốc vì nhiều công cụ agent chỉ tự tìm file đó ở gốc.
 - Hệ quả: không còn phân thư mục theo "ổn định/đổi mỗi phiên"; phân biệt bằng mục lục trong `.agent/README.md`. Hook `status.py` đọc `.agent/HANDOFF.md`.
+
+## D-014 | Commit thư mục `output/` (dữ liệu đã xử lý của B) | Đã chốt (theo quyết định người dùng) | 2026-12-02
+- Bối cảnh: nhánh TaskB-Hann của B (commit `1b6c80f`) bỏ `output/` khỏi `.gitignore` và commit `output/data/*` (`train.arff`, `test.arff`, `seq_reviews.jsonl`, manifest, `data_profile.json`) cùng `output/logs/config.used.json`. Tầng 3 của `.claude/rules/agent-workflow.md` ghi "không commit `target/`, `output/`".
+- Quyết định: người dùng chọn giữ. `output/` được commit; `target/` vẫn không commit; file raw (`data/raw/`) vẫn không commit và không vào gói nộp.
+- Lý do: C, D, E cần đúng bộ dữ liệu B đã sinh (checksum trong `data/data_sources.md`) mà không phải tải raw (~800 MB) và chạy lại `preprocess`.
+- Hệ quả: các lần chạy CLI ghi vào `output/` (`run.log`, `config.used.json`, model, `metrics.csv`) sẽ hiện trong `git status`; chỉ commit file kết quả chủ đích. Câu Tầng 3 trong `.claude/rules/agent-workflow.md` cần sửa thành "không commit `target/`, file raw" (sửa `.claude/` cần người dùng xác nhận, chưa làm).
+
+## D-015 | Giữ nguyên byte (LF) cho `output/data/` bằng `.gitattributes` | Đã chốt (theo yêu cầu người dùng) | 2026-12-02
+- Bối cảnh: sau D-014, `output/data/*` nằm trong repo dạng LF, khớp SHA-256 trong `data/data_sources.md`. Git trên Windows (`core.autocrlf=true`) checkout ra CRLF nên checksum lệch; Weka đọc hai bản ra cùng dữ liệu.
+- Quyết định: `.gitattributes` ở gốc có `output/data/** -text`: Git không đổi line ending cho các file này trên mọi máy.
+- Lý do: checksum là bằng chứng tái lập (B-6, freeze M2); một quy tắc trong repo thay vì nhắc từng người chỉnh `core.autocrlf`.
+- Hệ quả: máy đã checkout trước khi có `.gitattributes` phải lấy lại `output/data` một lần. Phạm vi chỉ `output/data/`; `fixtures/` và mã nguồn giữ hành vi cũ.

@@ -1,32 +1,23 @@
-# TASKS.md — Danh sách công việc
+# TASKS.md — Danh sách công việc của Người A
 
-Trạng thái hợp lệ: `Xong (đã xác minh)`, `Đã viết, chưa xác minh`, `Đang làm`, `Chưa làm`, `Bị chặn`. Chỉ ghi `Xong` khi có bằng chứng ở cột cuối (xem định nghĩa ở `.agent/AGENTS.md` mục 4). Cập nhật lần cuối: 2026-12-01.
+Trạng thái hợp lệ: `Xong (đã xác minh)`, `Đã viết, chưa xác minh`, `Đang làm`, `Chưa làm`, `Bị chặn`. Chỉ ghi `Xong` khi có bằng chứng ở cột cuối (xem định nghĩa ở `.agent/AGENTS.md` mục 4). Cập nhật lần cuối: 2026-12-03.
 
-Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2026-12-01, gồm `mvn clean verify` và smoke test jar trong thư mục có dấu cách); **S** = `target/surefire-reports`: 35 test, 0 lỗi, 0 bỏ qua (2026-12-01, sau khi sửa A-12).
-
-## Day 1 — Người C
-
-| ID | Việc | Trạng thái | Bằng chứng |
-| --- | --- | --- | --- |
-| C-01 | Pipeline text → feature và đăng ký `PipelineFactory` | Xong (đã xác minh) | `bash scripts/verify.sh`, 37 test qua, gồm `TextPipelineFactoryTest` trên fixture |
-| C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | `ZeroRBaselineTest` và lệnh chạy từ jar qua, 10-fold trên 236 dòng |
-| C-03 | J48, lưu/nạp `DECISIONTREE`, chạy CLI và viết phần phương pháp | Xong (đã xác minh) | `J48ClassifierTest`, `train`/`predict` từ jar, 59/59 dự đoán fixture giống nhau sau khi nạp |
-| C-04 | EXP-02/03/06 và đánh giá chính thức | Bị chặn | ARFF bỏ title của B đã khớp checksum và audit trên `TaskC-An`; chờ `Evaluator` của D. Các điểm số từ ARFF cũ hết hiệu lực. |
+Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2026-12-01, gồm `mvn clean verify` và smoke test jar trong thư mục có dấu cách); **S** = `target/surefire-reports`: 86 test, 0 lỗi, 1 bỏ qua có chủ đích trên Windows (2026-12-03, `dev` = `47c2158` đã có J48 của C và RF + Evaluator của D; trước đó 84 sau khi gộp B, 39 trên `main`, 35 lúc sửa A-12).
 
 ## Day 1 — Khung
 
 | ID | Việc | Trạng thái | Bằng chứng / ghi chú |
 | --- | --- | --- | --- |
-| A-01 | `pom.xml` (Java 11, Weka 3.8.6, Jackson, JUnit 5, shade) | Xong (đã xác minh) | V1; jar `target/datamining.jar` 29.762.401 byte (~28 MiB) |
+| A-01 | `pom.xml` (Java 11, Weka 3.8.6, Jackson, JUnit 5, shade) | Xong (đã xác minh) | V1; jar `target/datamining.jar` 29.766.714 byte (~28 MiB, 2026-12-02) |
 | A-02 | Interface và kiểu dữ liệu `ari.core`, `Modules` | Xong (đã xác minh) | V1, S (CliTest dùng qua module giả) |
 | A-03 | `ari.config` (AppConfig, ConfigLoader, `--set`, `--seed`) | Xong (đã xác minh) | S: `ConfigLoaderTest`; V1: khóa config sai → mã 1 |
 | A-04 | `ari.cli` (Args, Cli 7 lệnh, Help) | Xong (đã xác minh) với module giả | S: `ArgsTest`, `CliTest`; V1: `--help` 0, lệnh sai 1, thiếu `--test` 1, thiếu file 2. Lệnh chạy thật cần B–E (xem A-20) |
 | A-05 | `ari.io` (PathResolver, OutputLayout, ArffData, ResultFiles, SequenceFiles, RunLog) | Xong (đã xác minh) | S: `PathResolverTest`, `ArffDataTest`, `CliTest` |
 | A-06 | `fixtures/` + `scripts/make_fixtures.py` | Đã viết, chưa xác minh | Fixture được test dùng (S) nhưng chưa chạy lại `make_fixtures.py` để so tính tất định |
 | A-07 | Tài liệu: README, CONTRACTS, REQUIREMENTS, fixtures/README | Đã viết, chưa xác minh | Chưa đối chiếu từng dòng với code ở phiên này |
-| A-08 | `git init`, nhánh `develop`, push | Chưa làm | Việc của người dùng; agent không làm git |
+| A-08 | Khởi tạo repo, nhánh `develop`, push | Đang làm | Repo đã có và đã push (log: commit `ee39bb1` rồi các merge của C). Còn lại: chọn nhánh mặc định, tạo `develop` nếu cần. Việc của người dùng; agent không làm git |
 | A-09 | Gửi `docs/CONTRACTS.md` cho nhóm | Chưa làm | Việc của người dùng |
-| A-10 | Harness: hook, settings, verify.sh, test_guard.py | Xong (đã xác minh) | `python scripts/test_guard.py` → `GUARD OK` (19 ca); V1 |
+| A-10 | Harness: hook, settings, verify.sh, test_guard.py | Xong (đã xác minh) | `python scripts/test_guard.py` → `GUARD OK` (25 ca sau khi B thêm `ARI_ROLE`, 2026-12-02); V1 |
 | A-11 | Hệ thống tài liệu bàn giao (thư mục `.agent/`) | Xong (đã xác minh) | Gom về `.agent/` (D-013); `status.py` in đúng HANDOFF; không còn tham chiếu `docs/context`/`docs/state` ngoài lịch sử D-010 |
 
 ## Lỗi và việc kỹ thuật đang mở
@@ -34,16 +25,39 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
 | A-12 | **Lỗi (đã sửa):** `Cli.mine` ghi đè `sequence.minSupport`/`maxLength` sau khi `RunLog.start` đã ghi `config.used.json` | Xong (đã xác minh) | Sửa: `Cli.applyMineOverrides` gọi trong `execute()` trước `log.start`. Test mới `CliTest.mineWritesEffectiveOverridesToConfigUsed`. Bằng chứng: V1 + S (35 test, 0 lỗi) ngày 2026-12-01 |
-| A-13 | Xóa `CliTest.missingModuleIsRuntimeError` | Xong (đã xác minh) | B xóa khi đăng ký `AmazonDataPipeline` (B-3, nhánh TaskB-Hann); thay bằng `AmazonDataPipelineTest.cliProfileUsesRegisteredPipeline` |
-| A-14 | Kiểm `CliTest` khi C, D, E có module thật cùng module giả | Bị chặn | Chờ C, D, E. `Modules` lấy cài đặt đầu tiên; nếu cần, cho chọn theo system property (cần hỏi vì là đổi hành vi `ari.core`) |
+| A-13 | Xóa `CliTest.missingModuleIsRuntimeError` | Xong (đã xác minh) | B xóa khi đăng ký `AmazonDataPipeline` (B-3, nhánh TaskB-Hann); thay bằng `AmazonDataPipelineTest.cliProfileUsesRegisteredPipeline`. Gộp vào `dev` 2026-12-02 |
+| A-14 | Kiểm `CliTest` khi C, D, E có module thật cùng module giả | Xong (đã xác minh) cho C, D | Trên `dev` có J48, RF, `WekaEvaluator` thật: S 86 test qua, `CliTest` 0,9 s (surefire đặt `test-classes` trước `classes` nên module giả đứng đầu ServiceLoader). Kiểm lại khi E gộp `SequenceMiner` |
+| A-15 | `verify.sh` hỏng khi chính thư mục gốc project có dấu cách: `$cmd` của vòng `run`/`mine`/`profile` bị tách theo dấu cách | Xong (đã xác minh) | Thay vòng tách chuỗi bằng hàm `module_cmd` truyền tham số nguyên vẹn. `VERIFY OK` ở gốc project và ở bản sao trong thư mục `goc co dau cach` (trước khi sửa: `Invalid argument`), 2026-12-03 |
+| A-16 | `CONTRACTS.md` chưa định nghĩa `train_ms`/`predict_ms`/`model_bytes` theo `split` | Xong (đã xác minh) | Thêm bảng nghĩa cột theo `split` và chiều của `confusion` vào mục Output của `CONTRACTS.md`; đối chiếu với `Cli.run`/`evaluate`, `WekaEvaluator`, `ResultFiles.confusion` và `metrics.csv` của D. Chỉ ghi tài liệu, không đổi cột. Còn báo D và nhóm (người dùng) |
+
+## Việc của Người C (theo dõi, không phải việc của A)
+
+| ID | Việc | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- |
+| C-01 | Pipeline text → feature, đăng ký `PipelineFactory` | Xong (đã xác minh) | PR #2 đã gộp vào `main`; `TextPipelineFactoryTest` 2 test; V1, S (39 test) 2026-12-02 |
+| C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | PR #1 đã gộp; `ZeroRBaselineTest` 2 test; chạy lại lệnh jar: accuracy 73,31%, macro-F1 0,4230 (2026-12-02) |
+| C-03 | J48 và lưu/nạp `DECISIONTREE` | Xong (đã xác minh) | PR #3 gộp vào `main` (`b921c27`), rồi `main` → `dev` qua PR #7 (`47c2158`). Máy A: V1, S 86 test; `J48ClassifierTest` 3 test |
+
+## Việc của Người D (theo dõi, không phải việc của A)
+
+| ID | Việc | Trạng thái | Bằng chứng / ghi chú |
+| --- | --- | --- | --- |
+| D-RF | `RandomForestClassifier`, lưu/nạp `RANDOMFOREST` | Đã viết, chưa có test | PR #6 gộp vào `main` (`4eead09`), lên `dev` qua PR #7. Chạy được qua `run`, `predict` (máy A, fixture). **Không có unit test** |
+| D-EV | `WekaEvaluator` (CV phân tầng, holdout, metric, confusion) | Đã viết, chưa có test | Tên cột đúng hằng `EvalResult`, confusion {Positive, NonPositive}; CV dựng lại model mỗi fold. **Không có unit test**. Nghĩa `train_ms`/`predict_ms` đã ghi vào `CONTRACTS.md` (A-16) |
+| D-EXP | EXP-02 (J48), EXP-04 (RF) trên ARFF thật | Có số, máy A chưa chạy lại | `output/classification/metrics.csv` (D commit): holdout macro-F1 J48 0,7236, RF 0,7557. `model_bytes` trống (chạy qua `evaluate`, không lưu model). Tổng confusion 16.000/4.000 khớp. EXP-03, EXP-05 (tinh chỉnh) chưa có dòng nào |
 
 ## Day 2 — Gộp M1
 
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| A-20 | `run --train fixtures/train.arff --test fixtures/test.arff` bằng module thật | Bị chặn | Hiện thoát mã 3 `No Evaluator implementation yet` (V1) |
+| A-20 | `run --train fixtures/train.arff --test fixtures/test.arff` bằng module thật | Xong (đã xác minh) | Mốc gộp 1 (phần phân loại). V1 trên `dev` 2026-12-03: `run` mã 0. Chạy tay jar trong thư mục có dấu cách: đủ `metrics.csv` (2 dòng, có `model_bytes`), `predictions.csv`, `DECISIONTREE`, `RANDOMFOREST`, log; `predict --model .../RANDOMFOREST` mã 0 |
 | A-21 | `mine` bằng module thật (E) | Bị chặn | Hiện mã 3 `No SequenceMiner implementation yet` (V1) |
 | A-22 | `profile`/`preprocess` bằng module thật (B) | Xong (đã xác minh) | Cả hai mã 0 qua CLI (B-3, B-4; `PreprocessorTest.cliPreprocessWritesAllContractFiles`) |
+| A-24 | Xem Files changed của PR #3 (J48) trước khi gộp; chạy lại `verify.sh` sau khi gộp | Xong (đã xác minh) | PR #3 và PR #6 (D) bị gộp nhầm vào `main`; người dùng/nhóm đưa về `dev` bằng PR #7. Rà diff bằng `git diff f69bc4e 4eead09` (không đụng code A), V1 + S 86 test trên `dev` (2026-12-03) |
+| A-25 | Gộp nhánh TaskB-Hann của B vào `dev`, gỡ conflict tài liệu `.agent/` | Xong (đã xác minh) | Cây gộp `VERIFY OK`, 84 test, `GUARD OK`; người dùng commit `5de53b7`, đã lên `origin/dev` (git log, 2026-12-02) |
+| A-26 | Cột `shuffle_ratio` của `patterns.csv` luôn trống: `Pattern` (ari.core) không có trường này, `ResultFiles.writePatterns` ghi rỗng, E không có đường nào để điền qua CLI | Chưa làm | Cần quyết: thêm trường vào `Pattern` (đụng `ari.core` + `CONTRACTS.md`, hỏi người dùng và báo nhóm) hay E ghi file baseline riêng |
+| A-27 | Không có lệnh CLI dựng `sequences.txt`/`token_map.csv` từ `seq_reviews.jsonl`; `mine` chỉ đọc `--sequences` | Chưa làm | Thống nhất với E: E viết lớp `main` riêng (như `ZeroRBaseline` của C) hay A thêm lệnh. Khóa `sequence.minEvents`/`maxEvents` do builder của E dùng |
+| A-28 | Line ending của `output/data/*` trên Windows | Xong (đã xác minh) | Thêm `.gitattributes` (`output/data/** -text`, D-015); ghi lại 6 file từ `HEAD`: `git ls-files --eol` → `w/lf attr/-text`, SHA-256 `train.arff`/`test.arff`/`seq_reviews.jsonl` khớp `data/data_sources.md`, `git diff` rỗng (2026-12-02). Máy Windows khác sau khi pull phải checkout lại `output/data` một lần |
 | A-23 | Test robustness CLI nếu gộp phát sinh lỗi | Chưa làm | Tùy kết quả A-20..22 |
 
 ## Day 3 — Đóng gói, freeze M2
@@ -51,8 +65,8 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
 | A-30 | `mvn clean package`; chạy `run`, `predict`, `mine` qua jar: đường dẫn tương đối, tuyệt đối, dấu cách | Chưa làm | Smoke test hiện có chỉ phủ `--help`, lỗi tham số, `run`/`mine`/`profile` ở mức báo thiếu module |
-| A-31 | Kiểm dung lượng model `RANDOMFOREST` | Bị chặn | Cần RF thật (D) |
-| A-32 | `data_sources.md` (cùng B) | Chưa làm | |
+| A-31 | Kiểm dung lượng model `RANDOMFOREST` | Chưa làm | RF thật đã có. Trên fixture: 245.139 byte (J48 38.069). Chưa đo trên ARFF thật 16.000 dòng (cần `run` hoặc `train --model rf`) |
+| A-32 | `data_sources.md` (cùng B) | Đang làm | B đã viết `data/data_sources.md` (nguồn, checksum, bảng `platform_group`); A còn rà lại |
 | A-33 | Phần report: kiến trúc, CLI | Chưa làm | Nguồn: `.agent/ARCHITECTURE.md` |
 | A-34 | Freeze: đối chiếu `metrics.csv` với `config.used.json` | Bị chặn | Cần kết quả thật của B–E (A-12 đã xong) |
 
@@ -65,7 +79,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | A-42 | ZIP `MemberIDs_Names/` (không file raw) | Chưa làm | |
 | A-43 | Mock demo, nộp | Chưa làm | |
 
-## Task B (máy B, nhánh TaskB-Hann)
+## Việc của Người B (máy B, nhánh TaskB-Hann; gộp vào `dev` 2026-12-02)
 
 | ID | Việc | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
