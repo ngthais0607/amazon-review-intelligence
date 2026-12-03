@@ -36,7 +36,8 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | --- | --- | --- | --- |
 | C-01 | Pipeline text → feature, đăng ký `PipelineFactory` | Xong (đã xác minh) | PR #2 đã gộp vào `main`; `TextPipelineFactoryTest` 2 test; V1, S (39 test) 2026-12-02 |
 | C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | PR #1 đã gộp; `ZeroRBaselineTest` 2 test; chạy lại lệnh jar: accuracy 73,31%, macro-F1 0,4230 (2026-12-02) |
-| C-03 | J48 và lưu/nạp `DECISIONTREE` | Xong (đã xác minh) | PR #3 gộp vào `main` (`b921c27`), rồi `main` → `dev` qua PR #7 (`47c2158`). Máy A: V1, S 86 test; `J48ClassifierTest` 3 test |
+| C-03 | J48 và lưu/nạp `DECISIONTREE` | Xong (đã xác minh) | PR #3 gộp vào `dev` (`b921c27`); `predict` nạp model và khớp 4.000/4.000 nhãn trên ARFF mới của B |
+| C-04 | EXP-01/02/03/06 trên dữ liệu thật và bàn giao kết quả | Xong (đã xác minh) | Dùng `WekaEvaluator` của D với ARFF B-9/B-10, chạy lưới 9 cấu hình và 10-fold ablation. Số liệu và lệnh tái lập ở [báo cáo C](../docs/report/C_classification.md). `VERIFY OK` (85 qua, 1 bỏ qua trên Windows), `GUARD OK` (25 ca) |
 
 ## Việc của Người D (theo dõi, không phải việc của A)
 
@@ -44,7 +45,7 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | --- | --- | --- | --- |
 | D-RF | `RandomForestClassifier`, lưu/nạp `RANDOMFOREST` | Đã viết, chưa có test | PR #6 gộp vào `main` (`4eead09`), lên `dev` qua PR #7. Chạy được qua `run`, `predict` (máy A, fixture). **Không có unit test** |
 | D-EV | `WekaEvaluator` (CV phân tầng, holdout, metric, confusion) | Đã viết, chưa có test | Tên cột đúng hằng `EvalResult`, confusion {Positive, NonPositive}; CV dựng lại model mỗi fold. **Không có unit test**. Nghĩa `train_ms`/`predict_ms` đã ghi vào `CONTRACTS.md` (A-16) |
-| D-EXP | EXP-02 (J48), EXP-04 (RF) trên ARFF thật | Có số, máy A chưa chạy lại | `output/classification/metrics.csv` (D commit): holdout macro-F1 J48 0,7236, RF 0,7557. `model_bytes` trống (chạy qua `evaluate`, không lưu model). Tổng confusion 16.000/4.000 khớp. EXP-03, EXP-05 (tinh chỉnh) chưa có dòng nào |
+| D-EXP | EXP-02 (J48), EXP-04 (RF) trên ARFF thật | Có số, máy A chưa chạy lại | `output/classification/metrics.csv` (D commit): holdout macro-F1 J48 0,7236, RF 0,7557. `model_bytes` trống (chạy qua `evaluate`, không lưu model). Tổng confusion 16.000/4.000 khớp. C đã chạy EXP-03 ở C-04. EXP-05 của D còn thiếu trong CSV đã commit |
 
 ## Day 2 — Gộp M1
 
