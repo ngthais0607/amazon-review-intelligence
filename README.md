@@ -59,3 +59,100 @@ scripts/make_fixtures.py  sinh lại fixtures
 src/main/java/ari/        cli, config, io, core (A); data (B); classify.j48 (C);
                           classify.rf, eval (D); sequence (E)
 ```
+## Sequential Pattern Mining (Task E)
+
+Module Sequential Pattern Mining sử dụng thuật toán PrefixSpan tự cài đặt để khai thác các mẫu tuần tự từ lịch sử đánh giá của người dùng Amazon Video Games.
+
+### Build project
+
+```bash
+mvn clean package
+```
+
+### Step 1 – Build user sequences
+
+Input: `output/data/seq_reviews.jsonl` (được cung cấp bởi Task B).
+
+```bash
+java -cp target/datamining.jar ari.sequence.SequenceBuilder output/data/seq_reviews.jsonl output/data 3 50
+```
+
+Generated files:
+
+- `output/data/sequences.txt`
+- `output/data/token_map.csv`
+
+### Step 2 – SEQ-01: Default PrefixSpan experiment
+
+```bash
+java -jar target/datamining.jar mine --sequences output/data/sequences.txt --min-support 0.10 --max-length 3
+```
+
+Default configuration:
+
+- Minimum support: 10%.
+- Maximum pattern length: 3.
+
+### Step 3 – SEQ-02: Parameter sweep
+
+```bash
+java -cp target/datamining.jar ari.sequence.SequenceExperiments output/data/sequences.txt output/sequence/sweep_results.csv
+```
+
+The experiment evaluates 12 configurations:
+
+- Minimum support: 5%, 10%, 15%, 20%.
+- Maximum pattern length: 2, 3, 4.
+
+### Step 4 – SEQ-03: Shuffle baseline
+
+```bash
+java -cp target/datamining.jar ari.sequence.ShuffleBaseline output/data/sequences.txt output/data/token_map.csv output/sequence/shuffle_baseline.csv 500 3 10 42
+```
+
+Configuration for the 5,000-user dataset:
+
+- Absolute minimum support: 500.
+- Maximum pattern length: 3.
+- Shuffle repetitions: 10.
+- Random seed: 42.
+
+Run this step after the `mine` command to populate the final `shuffle_ratio` column in `patterns.csv`.
+
+For datasets with a different number of users, adjust the absolute minimum support accordingly.
+
+### Expected Results
+
+| Metric | Value |
+|---|---:|
+| User sequences | 5,000 |
+| Review events | 42,580 |
+| Token vocabulary | 14 |
+| Frequent patterns | 62 |
+| Parameter sweep configurations | 12 |
+| Maximum shuffle ratio | 1.035029 |
+
+### Output Files
+
+| File | Description |
+|---|---|
+| `output/data/sequences.txt` | Encoded chronological user sequences |
+| `output/data/token_map.csv` | Token ID mapping |
+| `output/sequence/patterns.csv` | Frequent patterns with shuffle ratios |
+| `output/sequence/sweep_results.csv` | Parameter sensitivity results |
+| `output/sequence/shuffle_baseline.csv` | Detailed shuffled baseline results |
+
+### Testing
+
+```bash
+mvn clean test
+```
+
+Task E adds 23 unit tests covering PrefixSpan, sequence construction and shuffle baseline.
+
+The observed full regression result is 109 tests, 0 failures, 0 errors and 1 skipped test.
+
+### Documentation
+
+- [Sequential Pattern Mining Design](docs/SEQUENCE_DESIGN.md)
+- [Task E Experiment Report](docs/report/E_sequence_mining.md)

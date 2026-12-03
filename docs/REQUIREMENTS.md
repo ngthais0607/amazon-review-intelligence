@@ -32,8 +32,8 @@ Kế hoạch 4 ngày, 5 người. Nguồn: Master Plan v1.1, Thiết kế kỹ t
 | R11 | Random Forest (EXP-04, EXP-05), lưu/nạp model | D | — | Chưa làm |
 | R12 | 10-fold stratified cùng seed, holdout một lần, macro-F1 là metric chính, metric P0 đủ | D | — | Chưa làm |
 | R13 | ZeroR baseline (EXP-01), ablation (EXP-06), có/không ClassBalancer, lượt bỏ 3 sao | C, D | [Báo cáo J48](report/C_classification.md) | Đã xác minh ZeroR và các lượt ablation J48 |
-| R14 | PrefixSpan tự cài, support theo user, khớp brute-force trên toy data | E | So với `fixtures/toy_expected_patterns.csv` | Chưa làm |
-| R15 | Sweep minSupport × maxLength, baseline xáo trộn (SEQ-01..03) | E | — | Chưa làm |
+| R14 | PrefixSpan tự cài, support theo user, khớp brute-force trên toy data | E | [Báo cáo Task E](report/E_sequence_mining.md) | Đã xác minh: 18/18 patterns và support khớp brute-force |
+| R15 | Sweep minSupport × maxLength, baseline xáo trộn (SEQ-01..03) | E | [Báo cáo Task E](report/E_sequence_mining.md) | Đã xác minh: 12 cấu hình sweep, 62 patterns và shuffle baseline |
 | R16 | Report, README, ZIP chỉ sample + lệnh tái tạo từ raw | A + cả nhóm | Kiểm ZIP Day 4 | Chưa làm |
 
 ## Ngoài phạm vi (P1, đã bỏ cho kế hoạch 4 ngày)
