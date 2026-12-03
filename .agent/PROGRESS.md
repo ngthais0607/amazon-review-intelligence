@@ -18,6 +18,12 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 
 ## Nhật ký phiên
 
+### 2026-12-04 (tiếp) — Ghép mục 6 Sequence vào report (A-40)
+
+- `docs/report/report.docx` (không lên git) dựng lại, 15 trang: mục 6 thay toàn bộ chỗ trống `[E]` bằng số của E, đã tính lại từ file kết quả (5.000 user, 42.580 event, TB 8,5; 62 pattern = 9/29/24; sweep 12 cấu hình; top pattern; shuffle ratio 0,833–1,035). Thêm diễn giải: 52/53 pattern nhiều phần tử có POS; pattern có NEG ở lại cùng nền tảng, ratio 0,97–1,01; 28 pattern < 0,99 (25 qua hai nền tảng), ba thấp nhất dạng X → Y → X.
+- Mục 7 có kết luận sequence; Appendix A thêm lệnh `SequenceBuilder`, `ShuffleBaseline`, `SequenceExperiments`; Appendix B ghi 109 test; Checklist bỏ `[E]`. Chạy thử 4 lệnh sequence trong gói giải nén: mã 0, `sequences.txt` không đổi, `patterns.csv` trùng byte với repo.
+- Xuất PDF bằng Word, xem từng trang mục 6 và Appendix: bảng không tách khỏi câu dẫn, không còn `[E]`. Khung TODO của E còn một: nhóm platform của `Xbox 360 Kinect`.
+
 ### 2026-12-04 — Kiểm PR #10 của E (Sequence Mining) trên `dev`
 
 - Người dùng gộp PR #10 (`task-e` → `dev`, `9616701`): `PrefixSpanMiner` (đăng ký ServiceLoader), `SequenceBuilder`, `SequenceExperiments`, `ShuffleBaseline` (lớp `main` riêng), 23 test, `docs/SEQUENCE_DESIGN.md`, `docs/report/E_sequence_mining.md`, README, REQUIREMENTS R14/R15, file kết quả trong `output/data` và `output/sequence`. Không đụng code A, `ari.core`, CONTRACTS.

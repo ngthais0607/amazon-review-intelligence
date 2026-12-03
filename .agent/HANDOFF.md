@@ -18,7 +18,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 
 ## Làm gì tiếp (theo thứ tự)
 
-1. Day 3 của A đã commit và push (`cc816a3`). Bản nháp report tổng `docs/report/report.docx` (A-40) **không lên git** (người dùng quyết 2026-12-03, đã thêm vào `.gitignore`); gửi file trực tiếp cho nhóm: mỗi người điền khung vàng `TODO — Owner: <mình>`. Day 3 của A xong cả phần dính E (A-21, A-26, A-27, A-30, A-34 đã xác minh 2026-12-04). Còn ghép mục 6 (sequence) của `report.docx` từ `docs/report/E_sequence_mining.md`.
+1. Day 3 của A đã commit và push (`cc816a3`). Bản nháp report tổng `docs/report/report.docx` (A-40) **không lên git** (người dùng quyết 2026-12-03, đã thêm vào `.gitignore`); gửi file trực tiếp cho nhóm: mỗi người điền khung vàng `TODO — Owner: <mình>`. Day 3 của A xong cả phần dính E (A-21, A-26, A-27, A-30, A-34 đã xác minh 2026-12-04). Mục 6 (sequence) của `report.docx` đã ghép 2026-12-04 (15 trang); khung vàng còn lại: A (ID/tên, PDF, ZIP, xác nhận dataset), C (ClassBalancer), D (EXP-05, ablation RF, error analysis), E (`Xbox 360 Kinect`).
 2. Đóng gói (A-42): `scripts/package.py` đã có và đã thử trên cây có E (109 file, có `sequences.txt`). Còn quyết: kèm model (`--models`, RF 52,7 MB) hay người chấm tự chạy `run` (~3–5 phút)? Khi nộp thật: `--name <MSSV_Tên> --report report.pdf --strict`.
 3. Sau khi pull PR #10: chạy `bash scripts/verify.sh` trên máy (kỳ vọng như mục cuối).
 4. Day 4: xem `.agent/PLAN.md` (ghép report, clean-room Java 11, ZIP, demo). Thư mục giả lập gói nộp để thử lại: dựng như mục A-30 trong `TASKS.md`.
