@@ -8,4 +8,6 @@ J48 và các bước tiền xử lý nằm cùng trong `FilteredClassifier`. M�
 
 Fixture kiểm tra hành vi của pipeline và khả năng tái tạo dự đoán khi nạp model. Chạy EXP-02, EXP-03 và EXP-06 trên `output/data/train.arff` bản B-9/B-10 (16.000 dòng). Tách riêng `output/data/test.arff` (4.000 dòng) để đánh giá cấu hình đã chọn. Các điểm số chạy trên bản ARFF có tiêu đề đã hết hiệu lực.
 
+Xem [kết quả thực nghiệm của C](report/C_classification.md) để tái lập tuning, ablation và đối chiếu holdout.
+
 Macro-F1 là chỉ số chính khi chọn cấu hình. Lớp `Positive` chiếm khoảng 74,5% dữ liệu, vì vậy accuracy được báo cùng macro-F1 để thấy hiệu quả trên cả hai lớp.

@@ -2,9 +2,15 @@
 
 Viết lại hoàn toàn cuối mỗi phiên (không nối thêm). Hook `SessionStart` in file này vào đầu phiên. Cập nhật lần cuối: 2026-12-03.
 
+## Người C — C-04 đã xác minh
+
+`TaskC-An` đã tích hợp J48, Random Forest và `WekaEvaluator` từ `dev`. C đã chạy ZeroR, J48 mặc định, lưới 9 cấu hình và các lượt ablation trên ARFF B-9/B-10. Dùng cấu hình J48 `confidenceFactor=0.25`, `minNumObj=2`, đầy đủ đặc trưng và tắt ClassBalancer. Holdout đã lưu đạt macro-F1 0,723588. Model nạp lại khớp 4.000/4.000 nhãn.
+
+Phần bàn giao cho báo cáo tổng hợp và lệnh tái lập ở [báo cáo C](../docs/report/C_classification.md). Nhánh C-04 là `feature/c-evaluation`, PR nhắm `dev`. Các kết quả dùng ARFF còn title đã hết hiệu lực.
+
 ## Đang ở đâu
 
-Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`**. `origin/dev` = `47c2158` (PR #7 gộp `main` → `dev`), gồm: B (`TaskB-Hann`), J48 của C (PR #3), RF + `WekaEvaluator` của D (PR #6). PR #3 và #6 bị merge nhầm vào `main` trước, rồi mới đưa về `dev`; nhắc nhóm chọn base `dev` khi mở PR.
+Người A (khung, CLI, config, output, đóng gói). Khung **xong và đã xác minh**. Nhánh làm việc chung là **`dev`**. `origin/dev` = `47c2158` (PR #7 gộp `main` → `dev`), gồm: B (`TaskB-Hann`), J48 của C (PR #3), RF + `WekaEvaluator` của D (PR #6). PR #3 gộp thẳng vào `dev`. PR #6 gộp vào `main` rồi vào `dev` qua PR #7.
 
 Trên `dev`: `VERIFY OK`, 86 test (0 lỗi, 1 bỏ qua có chủ đích trên Windows), `run` **mã 0** bằng module thật (A-20 xong, mốc gộp 1 phần phân loại), `predict` chạy được, `mine` mã 3 (chưa có E). Số liệu: `PROGRESS.md`; từng việc: `TASKS.md`.
 
@@ -19,7 +25,7 @@ Dữ liệu thật của B nằm ở `output/data/` và **được commit** (D-0
 
 ## Việc của người dùng (agent không làm được)
 
-- Báo D: viết unit test cho `RandomForestClassifier` và `WekaEvaluator`; không commit `output/classification` (file chỉ nối thêm, sẽ phình); `model_bytes` trống vì chạy qua `evaluate`, lấy dung lượng bằng `run`/`train`; EXP-03, EXP-05 còn thiếu; recall NonPositive của RF chỉ 0,505.
+- Báo D: viết unit test cho `RandomForestClassifier` và `WekaEvaluator`; không commit `output/classification` (file chỉ nối thêm, sẽ phình); `model_bytes` trống vì chạy qua `evaluate`, lấy dung lượng bằng `run`/`train`; EXP-05 còn thiếu (C đã chạy EXP-03); recall NonPositive của RF chỉ 0,505.
 - Nhắc cả nhóm: PR chọn base `dev`, không phải `main`.
 - Gửi `docs/CONTRACTS.md` cho nhóm (A-09); lưu ý mục ARFF đã đổi (bỏ title) và mục `data_profile.json`.
 - Nhắc E chốt `Xbox 360 Kinect` (37 review, đang vào `Other`) và gộp `SequenceMiner` qua PR vào `dev`.

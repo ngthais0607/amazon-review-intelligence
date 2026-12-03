@@ -27,11 +27,11 @@ Kế hoạch 4 ngày, 5 người. Nguồn: Master Plan v1.1, Thiết kế kỹ t
 | R6 | Fat jar chạy trên máy không có Maven; khóa phiên bản Weka trong pom.xml | A | `mvn package`, clean-room test Day 4 | pom xong, chưa clean-room |
 | R7 | Lọc 2 lượt trực tiếp từ raw (không 5-core); audit log; hai subset CLS/SEQ + manifest | B | `PreprocessorTest`; chạy thật trên Video_Games | Xong (`platform_group` chờ E chốt) |
 | R8 | ARFF đúng contract, xuất bằng ArffSaver | B | `ArffData.load`; khớp từng dòng với fixture Python | Xong |
-| R9 | Vector hóa text bên trong FilteredClassifier (StringToWordVector → InfoGain/Ranker → ClassBalancer tùy chọn) | C | — | Chưa làm |
-| R10 | J48 (EXP-02, EXP-03), lưu/nạp model khớp 100% dự đoán | C | — | Chưa làm |
+| R9 | Vector hóa text bên trong FilteredClassifier (StringToWordVector → InfoGain/Ranker → ClassBalancer tùy chọn) | C | `TextPipelineFactoryTest`, `WekaEvaluator` | Xong |
+| R10 | J48 (EXP-02, EXP-03), lưu/nạp model khớp 100% dự đoán | C | [Báo cáo J48](report/C_classification.md) | Xong, nạp lại khớp 4.000/4.000 nhãn |
 | R11 | Random Forest (EXP-04, EXP-05), lưu/nạp model | D | — | Chưa làm |
 | R12 | 10-fold stratified cùng seed, holdout một lần, macro-F1 là metric chính, metric P0 đủ | D | — | Chưa làm |
-| R13 | ZeroR baseline (EXP-01), ablation (EXP-06), có/không ClassBalancer, lượt bỏ 3 sao | C, D | — | Chưa làm |
+| R13 | ZeroR baseline (EXP-01), ablation (EXP-06), có/không ClassBalancer, lượt bỏ 3 sao | C, D | [Báo cáo J48](report/C_classification.md) | Đã xác minh ZeroR và các lượt ablation J48 |
 | R14 | PrefixSpan tự cài, support theo user, khớp brute-force trên toy data | E | So với `fixtures/toy_expected_patterns.csv` | Chưa làm |
 | R15 | Sweep minSupport × maxLength, baseline xáo trộn (SEQ-01..03) | E | — | Chưa làm |
 | R16 | Report, README, ZIP chỉ sample + lệnh tái tạo từ raw | A + cả nhóm | Kiểm ZIP Day 4 | Chưa làm |
