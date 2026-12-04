@@ -84,3 +84,11 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | B-10 | Lấy mẫu CLS 20k phân tầng chính xác theo nhãn | Xong (đã xác minh) | Reservoir riêng mỗi nhãn, hạn mức theo tỷ lệ thật: 14,902 / 5,098 (khớp 20000 × 3,403,192 / 4,567,398) |
 | B-8 | Ai tạo `sequences.txt`/`token_map.csv` | Xong | Nhóm trả lời: E tạo (khớp `CONTRACTS.md`); đã sửa `.agent/PLAN.md` |
 | B-11 | Đối chiếu `SEQUENCE_DESIGN.md` của E (mục 3.2) với bảng `platform_group` đang cài | Xong (đã xác minh) | Bản nháp đầu ngược bảng đã cài (theo nháp: Legacy 45.2%, Accessories 22.9%, 66% review SEQ đổi nhóm); E giữ bảng đã cài và gửi lại file với 3.2 khớp từng luật (2026-12-02). Không đổi code/dữ liệu. Còn `Xbox 360 Kinect` (37 review) E chưa chốt |
+
+## Việc của Người D (nhánh TaskD-Phong-part2)
+
+| ID | Việc | Trạng thái | Bằng chứng / ghi chú |
+| --- | --- | --- | --- |
+| D-01 | Cài đặt `RandomForestClassifier` (`ari.classify.rf`), hỗ trợ lưu/nạp model `RANDOMFOREST` và đăng ký `ServiceLoader` | Xong (đã xác minh) | `RandomForestClassifierTest` pass; `scripts/verify.sh` → `VERIFY OK` (2026-12-05) |
+| D-02 | Chạy thực nghiệm `EXP-04` (`RANDOMFOREST`) trên dữ liệu thật (10-fold CV & Holdout, `seed=42`) | Xong (đã xác minh) | `output/classification/metrics.csv` & `predictions.csv`: CV Accuracy 83,39% (Macro-F1 0,7479, AUC 0,8685); Holdout Accuracy 83,80% (Macro-F1 0,7557, AUC 0,8658) |
+| D-03 | Viết phần báo cáo của D (`docs/report/D_rf.md`) | Xong (đã xác minh) | Đã đối chiếu số liệu `EXP-04` từ `metrics.csv` và so sánh với `EXP-02` (J48) |
