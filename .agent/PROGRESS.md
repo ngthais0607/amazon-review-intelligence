@@ -18,6 +18,12 @@ Chỉ ghi điều đã xảy ra và đã đo. Thêm mục mới **ở đầu** p
 
 ## Nhật ký phiên
 
+### 2026-12-04 — Người C, sửa trợ giúp của script replay (C-05)
+
+Đầu phiên đối chiếu với `dev` tại `8c7d3af` và tái hiện `UnicodeEncodeError` bằng cách chuyển hướng `--help` với CP1252. Đổi mô tả sang tiếng Anh ASCII và ghi rõ điều kiện điểm chèn trong báo cáo của C.
+
+Kiểm lại `--help` qua pipe và file với ASCII và CP1252, đều thoát 0. Khi điểm chèn thiếu hoặc trùng, script báo số lần tìm thấy trước khi tạo thư mục đầu ra. `scripts/verify.sh` báo `VERIFY OK` (108 test qua, 1 bỏ qua trên Windows), `scripts/test_guard.py` báo `GUARD OK` (25 ca).
+
 ### 2026-12-04 (tiếp) — Ghép mục 6 Sequence vào report (A-40)
 
 - `docs/report/report.docx` (không lên git) dựng lại, 15 trang: mục 6 thay toàn bộ chỗ trống `[E]` bằng số của E, đã tính lại từ file kết quả (5.000 user, 42.580 event, TB 8,5; 62 pattern = 9/29/24; sweep 12 cấu hình; top pattern; shuffle ratio 0,833–1,035). Thêm diễn giải: 52/53 pattern nhiều phần tử có POS; pattern có NEG ở lại cùng nền tảng, ratio 0,97–1,01; 28 pattern < 0,99 (25 qua hai nền tảng), ba thấp nhất dạng X → Y → X.

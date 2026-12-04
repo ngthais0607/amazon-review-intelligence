@@ -37,7 +37,8 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | C-01 | Pipeline text → feature, đăng ký `PipelineFactory` | Xong (đã xác minh) | PR #2 đã gộp vào `main`; `TextPipelineFactoryTest` 2 test; V1, S (39 test) 2026-12-02 |
 | C-02 | ZeroR EXP-01 trên fixture | Xong (đã xác minh) | PR #1 đã gộp; `ZeroRBaselineTest` 2 test; chạy lại lệnh jar: accuracy 73,31%, macro-F1 0,4230 (2026-12-02) |
 | C-03 | J48 và lưu/nạp `DECISIONTREE` | Xong (đã xác minh) | PR #3 gộp vào `dev` (`b921c27`); `predict` nạp model và khớp 4.000/4.000 nhãn trên ARFF mới của B |
-| C-04 | EXP-01/02/03/06 trên dữ liệu thật và bàn giao kết quả | Xong (đã xác minh) | Dùng `WekaEvaluator` của D với ARFF B-9/B-10, chạy lưới 9 cấu hình và 10-fold ablation. Số liệu và lệnh tái lập ở [báo cáo C](../docs/report/C_classification.md). `VERIFY OK` (85 qua, 1 bỏ qua trên Windows), `GUARD OK` (25 ca). Máy A rà PR #8 (`cd6f173`): V1, S 86 test, `J48Study.java` biên dịch được; chưa chạy lại số liệu. Báo C: `j48_replay_ratings.py --help` lỗi Unicode khi pipe |
+| C-04 | EXP-01/02/03/06 trên dữ liệu thật và bàn giao kết quả | Xong (đã xác minh) | Dùng `WekaEvaluator` của D với ARFF B-9/B-10, chạy lưới 9 cấu hình và 10-fold ablation. Số liệu và lệnh tái lập ở [báo cáo C](../docs/report/C_classification.md). `VERIFY OK` (85 qua, 1 bỏ qua trên Windows), `GUARD OK` (25 ca). Máy A rà PR #8 (`cd6f173`): V1, S 86 test, `J48Study.java` biên dịch được; chưa chạy lại số liệu. Lỗi trợ giúp khi chuyển hướng được theo dõi ở C-05 |
+| C-05 | Trợ giúp ASCII và thông báo điểm chèn của script replay | Xong (đã xác minh) | `--help` qua pipe và file với ASCII/CP1252, kiểm điểm chèn thiếu hoặc trùng. `VERIFY OK` (108 qua, 1 bỏ qua trên Windows), `GUARD OK` (25 ca) |
 
 ## Việc của Người D (theo dõi, không phải việc của A)
 

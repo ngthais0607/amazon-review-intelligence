@@ -1,4 +1,4 @@
-"""Tạo tập train bỏ 3 sao từ đúng mẫu CLS của B, giữ ARFF gốc nguyên vẹn."""
+"""Create a training subset without 3-star reviews from Task B's original CLS sample."""
 
 import argparse
 import os
@@ -27,8 +27,12 @@ def replay(jar, data, raw, metadata, out):
     root = Path(__file__).resolve().parent.parent
     preprocessor = root / "src/main/java/ari/data/Preprocessor.java"
     source = preprocessor.read_text(encoding="utf-8")
-    if source.count(WRITE_ARFF) != 1:
-        raise ValueError("Cannot identify the ARFF writer in Preprocessor.java")
+    anchor_count = source.count(WRITE_ARFF)
+    if anchor_count != 1:
+        raise ValueError(
+            f"Preprocessor.java: expected exactly one replay anchor {WRITE_ARFF.strip()!r} "
+            f"(found {anchor_count}). Check Task B's ARFF writer before replaying."
+        )
 
     out.mkdir()
     instrumented = out / preprocessor.name
