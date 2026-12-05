@@ -1,26 +1,26 @@
-﻿# D. Phân lớp văn bản bằng Random Forest
+﻿# D. Text Classification with Random Forest
 
-## 1. Thiết kế mô hình và đường ống xử lý (Pipeline)
-Trong bài toán phân loại cảm xúc đánh giá sản phẩm Amazon thành hai nhãn (`Positive` và `NonPositive`), nhóm xây dựng mô hình phân lớp tổ hợp **Random Forest** (`ari.classify.rf.RandomForestClassifier`) trên nền tảng thư viện Weka:
+## 1. Model Design and Pipeline
+For the binary sentiment classification task on Amazon product reviews (`Positive` vs. `NonPositive`), an ensemble classifier based on **Random Forest** (`ari.classify.rf.RandomForestClassifier`) was implemented using Weka:
 
-* **Biểu diễn đặc trưng (`TextPipelineFactory`):** Sử dụng lại bộ lọc chuyển đổi văn bản sang không gian vector (`StringToWordVector`) được đóng gói trong `FilteredClassifier` để đảm bảo tính nhất quán đặc trưng và ngăn chặn rò rỉ dữ liệu (data leakage) giữa tập huấn luyện và tập kiểm thử.
-* **Cơ chế học tổ hợp (`RandomForestClassifier`):** Xây dựng rừng gồm nhiều cây quyết định không tỉa cành trên các tập mẫu bootstrap (bagging) và lựa chọn ngẫu nhiên tập con thuộc tính từ vựng tại mỗi nút chia nhằm giảm phương sai (variance) và khắc phục hiện tượng quá khớp (overfitting) của cây quyết định đơn lẻ trên dữ liệu văn bản nhiều chiều.
+* **Feature Extraction (`TextPipelineFactory`):** Reuses the `StringToWordVector` transformation wrapped inside a `FilteredClassifier` to ensure consistent vocabulary representation and prevent data leakage between training and test splits.
+* **Ensemble Learning (`RandomForestClassifier`):** Constructs an ensemble of unpruned decision trees trained on bootstrap samples (bagging) with random feature subset selection at each split, reducing variance and mitigating overfitting on high-dimensional sparse text features.
 
-## 2. Kết quả thực nghiệm (`EXP-04`)
-Mô hình Random Forest (`EXP-04`) được đánh giá trên hai kịch bản: **10-fold Cross-Validation** (`seed = 42`) và **Holdout** (`seed = 42`), đối chiếu trực tiếp với mô hình cây quyết định **J48** (`EXP-02`):
+## 2. Experimental Results (`EXP-04`)
+The Random Forest model (`EXP-04`) was evaluated under both **10-fold Cross-Validation** (`seed = 42`) and **Holdout** (`seed = 42`), benchmarked against the **J48** decision tree (`EXP-02`):
 
-| Thí nghiệm | Mô hình | Đánh giá | Accuracy | Macro-F1 | Weighted-F1 | Kappa | ROC-AUC | Thời gian huấn luyện (ms) |
+| Experiment | Model | Evaluation | Accuracy | Macro-F1 | Weighted-F1 | Kappa | ROC-AUC | Train Time (ms) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `EXP-04` | **Random Forest** | 10-fold CV | **0.8339** | **0.7479** | **0.8201** | **0.5025** | **0.8685** | 611,960 |
 | `EXP-04` | **Random Forest** | Holdout | **0.8380** | **0.7557** | **0.8252** | **0.5173** | **0.8658** | 71,139 |
 | `EXP-02` | Decision Tree (J48) | 10-fold CV | 0.8082 | 0.7277 | 0.8003 | 0.4577 | 0.7626 | 1,770,619 |
 | `EXP-02` | Decision Tree (J48) | Holdout | 0.8030 | 0.7236 | 0.7962 | 0.4488 | 0.7562 | 288,760 |
 
-### Hiệu năng chi tiết theo từng lớp trên tập Holdout (`EXP-04`)
-* **Lớp `Positive`:** Precision = **0.8489**, Recall = **0.9520**, F1-score = **0.8975** (2,837 dự đoán đúng / 143 dự đoán sai).
-* **Lớp `NonPositive`:** Precision = **0.7827**, Recall = **0.5049**, F1-score = **0.6138** (515 dự đoán đúng / 505 dự đoán sai).
+### Per-Class Performance on Holdout Split (`EXP-04`)
+* **`Positive` class:** Precision = **0.8489**, Recall = **0.9520**, F1-score = **0.8975** (2,837 true positives / 143 false negatives).
+* **`NonPositive` class:** Precision = **0.7827**, Recall = **0.5049**, F1-score = **0.6138** (515 true negatives / 505 false positives).
 
-## 3. Phân tích và nhận xét
-1. **Cải thiện vượt trội so với cây quyết định đơn lẻ:** Trên tập Holdout, Random Forest đạt **Accuracy = 83.80%** (+3.50% so với J48), **Macro-F1 = 0.7557** (+0.0321) và **ROC-AUC = 0.8658** (+0.1096), cho thấy khả năng phân tách xác suất giữa hai lớp tốt hơn rõ rệt nhờ cơ chế lấy phiếu bầu đa số từ nhiều cây con.
-2. **Tốc độ huấn luyện nhanh hơn:** Nhờ chỉ xét một tập con ngẫu nhiên các từ khóa ứng viên tại mỗi điểm chia thay vì duyệt toàn bộ từ điển ở mọi nút như J48, thời gian huấn luyện của Random Forest nhanh hơn khoảng **2.9 lần** trên 10-fold CV và **4.1 lần** trên Holdout.
-3. **Độ ổn định cao và hạn chế ở lớp thiểu số:** Kết quả giữa 10-fold CV và Holdout gần như tương đồng (`Accuracy`: 83.39% so với 83.80%). Lớp `NonPositive` đạt độ chính xác dự đoán cao (`Precision = 0.7827`), tuy nhiên độ phủ (`Recall = 0.5049`) vẫn chịu ảnh hưởng bởi sự mất cân bằng tỷ lệ nhãn của tập dữ liệu gốc.
+## 3. Discussion and Key Findings
+1. **Substantial Gain over Single Decision Tree:** On the holdout set, Random Forest achieves **83.80% Accuracy** (+3.50% over J48), **0.7557 Macro-F1** (+0.0321), and **0.8658 ROC-AUC** (+0.1096), demonstrating stronger class separation via majority voting across randomized trees.
+2. **Faster Training Throughput:** By evaluating only a random subset of candidate tokens at each split rather than scanning the full vocabulary at every node like J48, Random Forest trains approximately **2.9x faster** in 10-fold CV and **4.1x faster** on the holdout split.
+3. **Generalization Stability and Minority Class Recall:** Performance remains consistent between 10-fold CV and Holdout (`83.39%` vs. `83.80%` accuracy). While `NonPositive` predictions achieve strong precision (`0.7827`), recall (`0.5049`) remains constrained by class imbalance in the underlying review distribution.

@@ -1,0 +1,15 @@
+id,token
+1,PlayStation:POS
+2,PlayStation:NEG
+3,Nintendo:POS
+4,PC:NEG
+5,Nintendo:NEG
+6,PC:POS
+7,Xbox:POS
+8,Xbox:NEG
+9,Legacy:POS
+10,Legacy:NEG
+11,Accessories:POS
+12,Accessories:NEG
+13,Other:POS
+14,Other:NEG
