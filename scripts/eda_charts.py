@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+"""EDA charts cho phần report của Người B (Task B, B-7).
+
+Đọc output của `profile` và `preprocess` (không đọc file raw):
+  <data>/data_profile.json, cls_manifest.json, seq_manifest.json,
+  <data>/train.arff, test.arff, seq_reviews.jsonl
+Ghi PNG vào <out>:
+  fig_b1_rating_label.png    phân bố rating và nhãn (toàn bộ dữ liệu) + nhãn của train/test
+  fig_b2_text_length.png     phân bố độ dài review (text_length) theo nhãn, tập train
+  fig_b3_sequence_length.png histogram độ dài sequence (số review mỗi user) của subset SEQ
+  fig_b4_platform_group.png  phân bố platform_group trong subset SEQ
+
+Cần matplotlib (pip install matplotlib). Chạy từ gốc project:
+  python3 scripts/eda_charts.py --data output/data --out docs/report/figures
+In ra số liệu tóm tắt dùng trong docs/report/B_data.md.
+"""
 import argparse
 import json
 import statistics

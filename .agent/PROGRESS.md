@@ -18,6 +18,10 @@ Chưa xác minh: chạy với Java 11 thật; `run`/`mine`/`profile` bằng modu
 
 ## Nhật ký phiên
 
+### 2026-12-05 — Người B: khôi phục docstring `scripts/eda_charts.py`
+
+Commit `c30437e` (PR #9, B-12) xóa mất docstring đầu file (mô tả input, output, lệnh chạy); `--help` vì thế mất phần mô tả (`argparse` dùng `description=__doc__`). Đã chép lại nguyên văn từ `5c51b8c`; `git diff 5c51b8c` chỉ còn các thay đổi nhãn tiếng Anh, `--help` hiện lại mô tả. Hình không cần sinh lại.
+
 ### 2026-12-03 — Người B: B-12, hình EDA tiếng Anh cho report cuối
 
 Bản nháp report cuối (tiếng Anh, A ghép) giao B vẽ lại Hình 1, 2, 4, 5 với nhãn tiếng Anh. Sửa `scripts/eda_charts.py`: tiêu đề, nhãn trục, chú giải, tên thanh ("All data", "Train", "Test") sang tiếng Anh; tiêu đề B2 lấy số review từ dữ liệu thay vì gõ cứng; nhãn trục B3 ghi "before capping at 50 events" thay vì nhắc khóa config. Comment vẫn tiếng Việt. Sinh lại cả 4 hình từ `output/data` (matplotlib 3.9.4 trong venv tạm của phiên), mở xem từng hình: không đè chữ, không còn tiếng Việt. Số in ra giống hệt phiên 2026-12-02 và khớp report. Không đổi code Java, dữ liệu hay checksum.
