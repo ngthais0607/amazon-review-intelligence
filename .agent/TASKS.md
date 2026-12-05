@@ -97,3 +97,11 @@ Chú thích bằng chứng: **V1** = `bash scripts/verify.sh` → `VERIFY OK` (2
 | B-8 | Ai tạo `sequences.txt`/`token_map.csv` | Xong | Nhóm trả lời: E tạo (khớp `CONTRACTS.md`); đã sửa `.agent/PLAN.md` |
 | B-11 | Đối chiếu `SEQUENCE_DESIGN.md` của E (mục 3.2) với bảng `platform_group` đang cài | Xong (đã xác minh) | Bản nháp đầu ngược bảng đã cài (theo nháp: Legacy 45.2%, Accessories 22.9%, 66% review SEQ đổi nhóm); E giữ bảng đã cài và gửi lại file với 3.2 khớp từng luật (2026-12-02). Không đổi code/dữ liệu. Còn `Xbox 360 Kinect` (37 review) E chưa chốt |
 | B-12 | Report cuối (bản tiếng Anh, 2026-12-03): vẽ lại Hình 1, 2, 4, 5 (`fig_b1..b4`) với tiêu đề, nhãn trục, chú giải tiếng Anh | Xong (đã xác minh) | `scripts/eda_charts.py` đổi toàn bộ chuỗi trên hình sang tiếng Anh, sinh lại từ `output/data`; đã mở xem cả 4 hình; số in ra khớp report (trung vị 21/37, 6 review/user, 31 user > 50, 44,375 review SEQ) |
+
+## Task D — Member D (`TaskD-Phong-part2`)
+
+| ID | Task | Status | Evidence / Notes |
+| --- | --- | --- | --- |
+| D-01 | Implement `RandomForestClassifier` (`ari.classify.rf`), model serialization (`RANDOMFOREST`), and `ServiceLoader` registration | Done (verified) | `RandomForestClassifierTest` passed; `scripts/verify.sh` → `VERIFY OK` (2026-12-05) |
+| D-02 | Run `EXP-04` (`RANDOMFOREST`) benchmarks on full dataset (10-fold CV & Holdout, `seed=42`) | Done (verified) | `output/classification/metrics.csv` & `predictions.csv`: CV Accuracy 83.39% (Macro-F1 0.7479, AUC 0.8685); Holdout Accuracy 83.80% (Macro-F1 0.7557, AUC 0.8658) |
+| D-03 | Write Task D report section (`docs/report/D_rf.md`) | Done (verified) | Verified metrics against `EXP-04` in `metrics.csv` and benchmarked against `EXP-02` (J48) |
