@@ -192,3 +192,8 @@ Harness: `guard.py` đọc vai trò từ `ARI_ROLE` (mặc định A, hành vi c
 Kiểm thử: `python3 scripts/test_guard.py` → `GUARD OK` (25 ca); `mvn -B clean verify` với Maven 3.10.2 + JDK 27 (Homebrew) → 35 test, 0 lỗi, `BUILD SUCCESS`, jar chạy `--help`.
 
 Việc tiếp theo: Phase 2 Task B — tạo `ari.data`, đọc streaming JSONL.gz bằng Jackson.
+
+## 2026-12-05 — Hoàn thành Task D (`TaskD-Phong-part2`)
+* **Code & Kiểm thử:** `RandomForestClassifier` + `RandomForestClassifierTest` hoàn tất, vượt qua `mvn clean verify` và `scripts/verify.sh` (`VERIFY OK`).
+* **Thực nghiệm (`EXP-04`):** Đã xuất kết quả 10-fold CV và Holdout vào `output/classification/metrics.csv` và `output/classification/predictions.csv`.
+* **Báo cáo:** Hoàn thiện `docs/report/D_rf.md` và cập nhật trạng thái trong `.agent/TASKS.md`.

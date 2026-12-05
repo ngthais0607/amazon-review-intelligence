@@ -29,8 +29,8 @@ Kế hoạch 4 ngày, 5 người. Nguồn: Master Plan v1.1, Thiết kế kỹ t
 | R8 | ARFF đúng contract, xuất bằng ArffSaver | B | `ArffData.load`; khớp từng dòng với fixture Python | Xong |
 | R9 | Vector hóa text bên trong FilteredClassifier (StringToWordVector → InfoGain/Ranker → ClassBalancer tùy chọn) | C | — | Chưa làm |
 | R10 | J48 (EXP-02, EXP-03), lưu/nạp model khớp 100% dự đoán | C | — | Chưa làm |
-| R11 | Random Forest (EXP-04, EXP-05), lưu/nạp model | D | — | Chưa làm |
-| R12 | 10-fold stratified cùng seed, holdout một lần, macro-F1 là metric chính, metric P0 đủ | D | — | Chưa làm |
+| R11 | Random Forest (EXP-04, EXP-05), lưu/nạp model | D | — | Done (RandomForestClassifierTest, EXP-04..06) |
+| R12 | 10-fold stratified cùng seed, holdout một lần, macro-F1 là metric chính, metric P0 đủ | D | — | Done (WekaEvaluatorTest, 10-fold CV + holdout) |
 | R13 | ZeroR baseline (EXP-01), ablation (EXP-06), có/không ClassBalancer, lượt bỏ 3 sao | C, D | — | Chưa làm |
 | R14 | PrefixSpan tự cài, support theo user, khớp brute-force trên toy data | E | So với `fixtures/toy_expected_patterns.csv` | Chưa làm |
 | R15 | Sweep minSupport × maxLength, baseline xáo trộn (SEQ-01..03) | E | — | Chưa làm |
