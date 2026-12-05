@@ -58,12 +58,14 @@ Thiếu cài đặt thì CLI báo `No <Interface> implementation yet (owner: mem
 
 - Mỗi dòng đúng một object, khóa theo thứ tự trên; file sắp theo `user_id` rồi `timestamp` (cùng timestamp thì theo `parent_asin`). Mỗi user có ≥ `data.seqMinReviewsPerUser` review sạch.
 - Chưa cắt theo `sequence.maxEvents`/`minEvents`: việc đó thuộc sequence builder của E.
-- `platform_group` theo bảng E chốt ngày 2026-12-02, ghi ở `data/data_sources.md` mục "platform_group (E chốt)" (chưa có `docs/SEQUENCE_DESIGN.md`), cài ở `ari.data.PlatformMapper`; `seq_manifest.json` ghi `platform_mapping` để biết bảng nào đã dùng.
+- `platform_group` theo bảng E chốt ngày 2026-12-02, ghi ở `data/data_sources.md` mục "platform_group (E chốt)" và `docs/SEQUENCE_DESIGN.md`, cài ở `ari.data.PlatformMapper`; `seq_manifest.json` ghi `platform_mapping` để biết bảng nào đã dùng.
 
 ## sequences.txt và token_map.csv (E tạo)
 
 - `sequences.txt`: mỗi dòng một user, token số nguyên cách nhau bằng dấu cách, theo thứ tự thời gian. Dòng bắt đầu bằng `#` bị bỏ qua.
 - `token_map.csv`: header `id,token`, ví dụ `1,PlayStation:POS`. Nếu nằm cạnh `sequences.txt`, lệnh `mine` tự đọc để in tên token.
+- Vị trí: `output/data/sequences.txt`, `output/data/token_map.csv`, cạnh `seq_reviews.jsonl`. Dựng bằng lớp `main` riêng của E (không phải lệnh CLI): `java -cp target/datamining.jar ari.sequence.SequenceBuilder output/data/seq_reviews.jsonl output/data 3 50` (hai số cuối là `sequence.minEvents`, `sequence.maxEvents` của `config/config.json`, truyền tay). Bảng 14 token cố định trong code, chi tiết ở `docs/SEQUENCE_DESIGN.md`.
+- Cột `shuffle_ratio` của `patterns.csv`: lệnh `mine` để trống (`Pattern` không có trường này). Lớp `ari.sequence.ShuffleBaseline` của E (SEQ-03) đào lại pattern với support tuyệt đối truyền vào, rồi ghi đè `patterns.csv` cạnh file kết quả của nó, có điền `shuffle_ratio`. Vì vậy chạy `mine` **trước**, `ShuffleBaseline` **sau**; lệnh ở `docs/SEQUENCE_DESIGN.md`.
 
 ## Manifest (B)
 
@@ -107,7 +109,9 @@ Dòng JSON hỏng được ghi vào `<out>/logs/run.log` (số dòng, cột, lo�
 | `output/models/RANDOMFOREST` | CLI, qua `ReviewClassifier.save` của D | FilteredClassifier chứa Random Forest |
 | `output/classification/metrics.csv` | CLI (`ResultFiles`), từ `EvalResult` của D | Nối thêm; cột cố định ở dưới |
 | `output/classification/predictions.csv` | CLI | `model,index,actual,predicted,prob_positive` |
-| `output/sequence/patterns.csv` | CLI, từ `Pattern` của E | `pattern,length,support_abs,support_rel,shuffle_ratio` |
+| `output/sequence/patterns.csv` | CLI, từ `Pattern` của E; `ShuffleBaseline` của E ghi đè để điền `shuffle_ratio` | `pattern,length,support_abs,support_rel,shuffle_ratio` |
+| `output/sequence/shuffle_baseline.csv` | `ari.sequence.ShuffleBaseline` (E, SEQ-03) | `pattern,length,support_abs,support_rel,mean_shuffled_support,shuffle_ratio` |
+| `output/sequence/sweep_results.csv` | `ari.sequence.SequenceExperiments` (E, SEQ-02) | `experiment_id,users,min_support_rel,min_support_abs,max_length,total_patterns,length_1,length_2,length_3,length_4,execution_ms` (ghi đè mỗi lần chạy) |
 | `output/logs/run.log` | CLI | Lệnh, môi trường (Java, Weka, CPU, heap), mã thoát |
 | `output/logs/config.used.json` | CLI | Cấu hình thực dùng của lần chạy gần nhất |
 
@@ -119,7 +123,17 @@ precision_Positive,recall_Positive,f1_Positive,precision_NonPositive,recall_NonP
 train_ms,predict_ms,model_bytes,confusion
 ```
 
-D điền `EvalResult.metrics` bằng đúng các tên này (hằng số trong `EvalResult` và `EvalResult.perClass(...)`). Confusion matrix theo thứ tự lớp {Positive, NonPositive}.
+D điền `EvalResult.metrics` bằng đúng các tên này (hằng số trong `EvalResult` và `EvalResult.perClass(...)`). Confusion matrix theo thứ tự lớp {Positive, NonPositive}: hàng là nhãn thật, cột là nhãn dự đoán; ghi thành `a b|c d` (hàng Positive rồi hàng NonPositive).
+
+Nghĩa của các cột đo thời gian và dung lượng, theo `split` (mô tả đúng code hiện có: `ari.cli.Cli` và `ari.eval.WekaEvaluator`):
+
+| Cột | `split = cv` (lệnh `evaluate`) | `split = holdout` (lệnh `run`, `evaluate --test`) |
+| --- | --- | --- |
+| `train_ms` | **Tổng** thời gian fit qua tất cả `folds` fold (Evaluator đo) | Một lần fit trên toàn bộ train (CLI đo) |
+| `predict_ms` | **Tổng** thời gian dự đoán qua tất cả fold | **Trung bình** của 3 lần dự đoán toàn bộ test, có thể là số lẻ |
+| `model_bytes` | Trống (không lưu model) | Dung lượng file model với `run`; trống với `evaluate` (không lưu model) |
+
+Hệ quả khi viết report: không so `train_ms` của dòng CV với dòng holdout. Muốn thời gian fit một model trên CV thì chia `train_ms` cho `folds`. Lấy dung lượng model từ dòng `run` hoặc từ thông báo của lệnh `train`.
 
 ## Mã thoát
 

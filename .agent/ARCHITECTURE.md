@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — Kiến trúc và luồng xử lý
 
-Mô tả **hiện trạng đã có trong source** (kiểm lần cuối 2026-12-01). Phần chưa có code đánh dấu rõ là "chưa có". Quy ước định dạng file trao đổi: `docs/CONTRACTS.md`. Đổi kiến trúc phải qua `.agent/DECISIONS.md` và được người dùng đồng ý (xem `.agent/AGENTS.md`).
+Mô tả **hiện trạng đã có trong source** (kiểm lần cuối 2026-12-03, `dev` = `e207489`). Bản viết cho report: `docs/report/A_architecture.md`. Phần chưa có code đánh dấu rõ là "chưa có". Quy ước định dạng file trao đổi: `docs/CONTRACTS.md`. Đổi kiến trúc phải qua `.agent/DECISIONS.md` và được người dùng đồng ý (xem `.agent/AGENTS.md`).
 
 ## 1. Mục tiêu
 
@@ -24,15 +24,15 @@ java -jar datamining.jar run --train <train.arff> --test <test.arff>
       ┌────────┼───────────┬──────────┬───────────┐
  DataPipeline  PipelineFactory  ReviewClassifier  Evaluator  SequenceMiner
    [B]            [C]         [C: J48, D: RF]      [D]          [E]
- ari.data   ari.classify.j48   ari.classify.rf   ari.eval    ari.sequence   ← CHƯA CÓ CODE
+ ari.data   ari.classify.j48   ari.classify.rf   ari.eval    ari.sequence (chưa có)
 ```
 
 | Package | Chủ | Trạng thái source |
 | --- | --- | --- |
 | `ari`, `ari.cli`, `ari.config`, `ari.io`, `ari.core` | A | Có, build và test qua |
-| `ari.data` | B | Chưa có |
-| `ari.classify.j48` | C | Chưa có |
-| `ari.classify.rf`, `ari.eval` | D | Chưa có |
+| `ari.data` | B | Có: `AmazonDataPipeline` (đã đăng ký) |
+| `ari.classify.j48` | C | Có: `TextPipelineFactory`, `J48Classifier`, `ZeroRBaseline` (đã đăng ký) |
+| `ari.classify.rf`, `ari.eval` | D | Có: `RandomForestClassifier`, `WekaEvaluator` (đã đăng ký) |
 | `ari.sequence` | E | Chưa có |
 
 Phụ thuộc chỉ đi xuống: `cli` → `config`/`io`/`core`; module B–E chỉ phụ thuộc `core` (+ `config`). `core` không phụ thuộc `cli`.
@@ -45,9 +45,9 @@ Phụ thuộc chỉ đi xuống: `cli` → `config`/`io`/`core`; module B–E ch
 - `classifier(kind, config)`: lấy cài đặt **đầu tiên** có `kind()` khớp; gọi `configure(config)` một lần.
 - Thiếu cài đặt: `AppException` mã 3, message `No <X> implementation yet (owner: member Y)`.
 
-Mỗi thành viên thêm **một dòng** tên lớp đầy đủ vào `src/main/resources/META-INF/services/ari.core.<Interface>` (lớp có constructor không tham số). Hiện cả 5 file services chỉ có dòng comment. Shade plugin gộp các file services khi đóng jar (`ServicesResourceTransformer`).
+Mỗi thành viên thêm **một dòng** tên lớp đầy đủ vào `src/main/resources/META-INF/services/ari.core.<Interface>` (lớp có constructor không tham số). Hiện 4/5 file services đã có cài đặt thật; `ari.core.SequenceMiner` chỉ có dòng comment (chờ E). Shade plugin gộp các file services khi đóng jar (`ServicesResourceTransformer`).
 
-Test đăng ký module giả ở `src/test/resources/META-INF/services` (`FakeClassifiers`, `FakeEvaluator`, `BruteForceMiner` trong `ari.testsupport`). Khi B–E có code thật, ServiceLoader thấy cả hai; xem `.agent/HANDOFF.md`.
+Test đăng ký module giả ở `src/test/resources/META-INF/services` (`FakeClassifiers`, `FakeEvaluator`, `BruteForceMiner` trong `ari.testsupport`). ServiceLoader thấy cả module giả lẫn thật; surefire đặt `test-classes` trước `classes` nên test lấy module giả trước (A-14, kiểm 2026-12-03).
 
 ## 4. Luồng xử lý từng lệnh (`Cli.execute`)
 
@@ -63,7 +63,7 @@ Chung: `Args.parse` → kiểm lệnh/`--help` → `loadConfig` (file config r�
 | `preprocess` | `DataPipeline.preprocess(raw, meta, outRoot, config)` | B |
 | `mine` | đọc `sequences.txt` (+ `token_map.csv` cạnh nó) → đổi `minSupport` sang số tuyệt đối → `SequenceMiner.mine` → `patterns.csv` | E |
 
-Lệnh chỉ chạy với module giả trong test cho tới khi B–E gộp.
+Qua jar, mọi lệnh trừ `mine` đã chạy bằng module thật (`mine` báo mã 3 cho tới khi E gộp).
 
 ## 5. Dữ liệu và file
 
@@ -95,7 +95,7 @@ output/
 ## 8. Build, đóng gói, kiểm thử
 
 - Maven, Java 11 target, Weka 3.8.6, Jackson 2.17.2, JUnit 5.10.2. Shade plugin tạo `target/datamining.jar` (Main-Class `ari.Main`, `Add-Opens: java.base/java.lang` cho Weka).
-- Test: `ArgsTest`, `ConfigLoaderTest`, `PathResolverTest`, `ArffDataTest`, `CliTest` (end-to-end trên `fixtures/`, thư mục có dấu cách, module giả).
+- Test của A: `ArgsTest`, `ConfigLoaderTest`, `PathResolverTest`, `ArffDataTest`, `CliTest` (end-to-end trên `fixtures/`, thư mục có dấu cách, module giả). Cả nhóm: 86 test (2026-12-03).
 - `scripts/verify.sh`: build + test + smoke test jar. `scripts/make_fixtures.py`: sinh fixtures tất định (seed 42). `scripts/test_guard.py`: kiểm hook của harness.
 
 ## 9. Harness cho agent (`.claude/`)

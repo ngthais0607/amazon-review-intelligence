@@ -15,3 +15,10 @@ data/raw/
 
 # Cau hinh rieng cua Claude Code tren may ca nhan
 .claude/settings.local.json
+
+# Report tong (Word) giu ngoai git, gui nhom truc tiep
+docs/report/report.docx
+~$*.docx
+
+# Goi nop do scripts/package.py tao
+dist/
