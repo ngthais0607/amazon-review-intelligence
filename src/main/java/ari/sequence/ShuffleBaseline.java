@@ -3,6 +3,7 @@ package ari.sequence;
 import ari.AppException;
 import ari.core.Pattern;
 import ari.io.SequenceFiles;
+import ari.ExitCode;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -315,9 +316,9 @@ public final class ShuffleBaseline {
 
         } catch (IOException e) {
 
-            throw AppException.badInput(
-                    "Cannot write shuffle results: "
-                            + e.getMessage());
+        throw AppException.runtime(
+                "Cannot write shuffle results: "
+                        + e.getMessage(), e);
         }
     }
 
@@ -378,9 +379,9 @@ public void writePatternsWithShuffleRatio(
 
     } catch (IOException e) {
 
-        throw AppException.badInput(
+        throw AppException.runtime(
                 "Cannot write final patterns: "
-                        + e.getMessage());
+                        + e.getMessage(), e);
     }
 }
 
@@ -398,107 +399,138 @@ public void writePatternsWithShuffleRatio(
      */
     public static void main(String[] args) {
 
-        if (args.length != 7) {
+        try {
+                if (args.length != 7) {
+                throw AppException.badArgs(
+                        "Usage: ShuffleBaseline "
+                                + "<sequences> <token-map> "
+                                + "<output-csv> <min-support> "
+                                + "<max-length> <repetitions> "
+                                + "<seed>");
+                }
 
-            System.err.println(
-                    "Usage: ShuffleBaseline "
-                            + "<sequences> <token-map> "
-                            + "<output-csv> <min-support> "
-                            + "<max-length> <repetitions> "
-                            + "<seed>"
-            );
+                Path sequenceFile = Path.of(args[0]);
+                Path tokenMapFile = Path.of(args[1]);
+                Path outputFile = Path.of(args[2]);
 
-            System.exit(1);
+                int minSupport;
+                int maxLength;
+                int repetitions;
+                long seed;
+
+                try {
+                minSupport = Integer.parseInt(args[3]);
+                maxLength = Integer.parseInt(args[4]);
+                repetitions = Integer.parseInt(args[5]);
+                seed = Long.parseLong(args[6]);
+
+                } catch (NumberFormatException e) {
+                throw AppException.badArgs(
+                        "min-support, max-length, repetitions "
+                                + "and seed must be integers.");
+                }
+
+                if (minSupport < 1
+                        || maxLength < 1
+                        || repetitions < 1) {
+
+                throw AppException.badArgs(
+                        "min-support, max-length and "
+                                + "repetitions must be positive.");
+                }
+
+                // Read input files.
+                List<int[]> sequences =
+                        SequenceFiles.readSequences(sequenceFile);
+
+                Map<Integer, String> tokenMap =
+                        SequenceFiles.readTokenMap(tokenMapFile);
+
+                // Mine original frequent patterns.
+                PrefixSpanMiner miner = new PrefixSpanMiner();
+
+                List<Pattern> patterns = miner.mine(
+                        sequences,
+                        minSupport,
+                        maxLength
+                );
+
+                ShuffleBaseline baseline = new ShuffleBaseline();
+
+                // Measure baseline evaluation time.
+                long startTime = System.nanoTime();
+
+                List<Result> results = baseline.evaluate(
+                        sequences,
+                        patterns,
+                        repetitions,
+                        seed
+                );
+
+                long elapsedMs =
+                        (System.nanoTime() - startTime) / 1_000_000;
+
+                // Export results.
+                baseline.writeResults(
+                        outputFile,
+                        results,
+                        tokenMap,
+                        sequences.size()
+                );
+
+                // Export final patterns according to the project contract.
+                Path patternsFile =
+                        outputFile.resolveSibling("patterns.csv");
+
+                baseline.writePatternsWithShuffleRatio(
+                        patternsFile,
+                        results,
+                        tokenMap,
+                        sequences.size()
+                );
+
+                System.out.println(
+                        "Final patterns: " + patternsFile);
+
+                // Print experiment summary.
+                System.out.println(
+                        "Shuffle baseline completed.");
+
+                System.out.println(
+                        "Users: " + sequences.size());
+
+                System.out.println(
+                        "Original patterns: " + patterns.size());
+
+                System.out.println(
+                        "Minimum support: " + minSupport);
+
+                System.out.println(
+                        "Maximum length: " + maxLength);
+
+                System.out.println(
+                        "Shuffle repetitions: " + repetitions);
+
+                System.out.println(
+                        "Random seed: " + seed);
+
+                System.out.println(
+                        "Execution time: " + elapsedMs + " ms");
+
+                System.out.println(
+                        "Output: " + outputFile);
+
+        } catch (AppException e) {
+
+                System.err.println(e.getMessage());
+                System.exit(e.exitCode().code);
+
+        } catch (Exception e) {
+
+                System.err.println(
+                        "Shuffle baseline failed: " + e.getMessage());
+
+                System.exit(ExitCode.RUNTIME_ERROR.code);
         }
-
-        Path sequenceFile = Path.of(args[0]);
-        Path tokenMapFile = Path.of(args[1]);
-        Path outputFile = Path.of(args[2]);
-
-        int minSupport = Integer.parseInt(args[3]);
-        int maxLength = Integer.parseInt(args[4]);
-        int repetitions = Integer.parseInt(args[5]);
-        long seed = Long.parseLong(args[6]);
-
-        // Read input files.
-        List<int[]> sequences =
-                SequenceFiles.readSequences(sequenceFile);
-
-        Map<Integer, String> tokenMap =
-                SequenceFiles.readTokenMap(tokenMapFile);
-
-        // Mine original frequent patterns.
-        PrefixSpanMiner miner = new PrefixSpanMiner();
-
-        List<Pattern> patterns = miner.mine(
-                sequences,
-                minSupport,
-                maxLength
-        );
-
-        ShuffleBaseline baseline = new ShuffleBaseline();
-
-        // Measure baseline evaluation time.
-        long startTime = System.nanoTime();
-
-        List<Result> results = baseline.evaluate(
-                sequences,
-                patterns,
-                repetitions,
-                seed
-        );
-
-        long elapsedMs =
-                (System.nanoTime() - startTime) / 1_000_000;
-
-        // Export results.
-        baseline.writeResults(
-                outputFile,
-                results,
-                tokenMap,
-                sequences.size()
-        );
-
-        // Export final patterns according to the project contract.
-        Path patternsFile =
-                outputFile.resolveSibling("patterns.csv");
-
-        baseline.writePatternsWithShuffleRatio(
-                patternsFile,
-                results,
-                tokenMap,
-                sequences.size()
-        );
-
-        System.out.println(
-                "Final patterns: " + patternsFile);
-
-        // Print experiment summary.
-        System.out.println(
-                "Shuffle baseline completed.");
-
-        System.out.println(
-                "Users: " + sequences.size());
-
-        System.out.println(
-                "Original patterns: " + patterns.size());
-
-        System.out.println(
-                "Minimum support: " + minSupport);
-
-        System.out.println(
-                "Maximum length: " + maxLength);
-
-        System.out.println(
-                "Shuffle repetitions: " + repetitions);
-
-        System.out.println(
-                "Random seed: " + seed);
-
-        System.out.println(
-                "Execution time: " + elapsedMs + " ms");
-
-        System.out.println(
-                "Output: " + outputFile);
     }
 }
