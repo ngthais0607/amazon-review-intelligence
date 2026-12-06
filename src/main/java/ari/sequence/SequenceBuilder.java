@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.StringJoiner;
+import ari.ExitCode;
 
 /**
  * Builds chronological user-level sequences from
@@ -293,9 +294,9 @@ public final class SequenceBuilder {
 
         } catch (IOException e) {
 
-            throw AppException.badInput(
-                    "Cannot write sequence output: "
-                            + e.getMessage());
+        throw AppException.runtime(
+                "Cannot write sequence output: "
+                        + e.getMessage(), e);
         }
 
         // Print build summary.
@@ -344,29 +345,53 @@ public final class SequenceBuilder {
      */
     public static void main(String[] args) {
 
-        if (args.length != 4) {
+        try {
+                if (args.length != 4) {
+                throw AppException.badArgs(
+                        "Usage: SequenceBuilder "
+                                + "<input> <output-directory> "
+                                + "<min-events> <max-events>");
+                }
 
-            System.err.println(
-                    "Usage: SequenceBuilder "
-                            + "<input> <output-directory> "
-                            + "<min-events> <max-events>");
+                Path input = Path.of(args[0]);
 
-            System.exit(1);
+                Path outputDirectory = Path.of(args[1]);
+
+                int minEvents;
+                int maxEvents;
+
+                try {
+                minEvents = Integer.parseInt(args[2]);
+                maxEvents = Integer.parseInt(args[3]);
+
+                } catch (NumberFormatException e) {
+                throw AppException.badArgs(
+                        "min-events and max-events must be integers.");
+                }
+
+                if (minEvents < 1 || maxEvents < minEvents) {
+                throw AppException.badArgs(
+                        "Require 1 <= min-events <= max-events.");
+                }
+
+                new SequenceBuilder().build(
+                        input,
+                        outputDirectory,
+                        minEvents,
+                        maxEvents
+                );
+
+        } catch (AppException e) {
+
+                System.err.println(e.getMessage());
+                System.exit(e.exitCode().code);
+
+        } catch (Exception e) {
+
+                System.err.println(
+                        "Sequence building failed: " + e.getMessage());
+
+                System.exit(ExitCode.RUNTIME_ERROR.code);
         }
-
-        Path input = Path.of(args[0]);
-
-        Path outputDirectory = Path.of(args[1]);
-
-        int minEvents = Integer.parseInt(args[2]);
-
-        int maxEvents = Integer.parseInt(args[3]);
-
-        new SequenceBuilder().build(
-                input,
-                outputDirectory,
-                minEvents,
-                maxEvents
-        );
     }
 }

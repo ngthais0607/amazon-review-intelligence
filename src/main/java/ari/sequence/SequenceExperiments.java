@@ -3,6 +3,7 @@ package ari.sequence;
 import ari.AppException;
 import ari.core.Pattern;
 import ari.io.SequenceFiles;
+import ari.ExitCode;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -225,10 +226,10 @@ public final class SequenceExperiments {
 
         } catch (IOException e) {
 
-            throw AppException.badInput(
-                    "Cannot write experiment results: "
-                            + e.getMessage()
-            );
+                throw AppException.runtime(
+                        "Cannot write experiment results: "
+                                + e.getMessage(), e
+                );
         }
     }
 
@@ -241,47 +242,57 @@ public final class SequenceExperiments {
      */
     public static void main(String[] args) {
 
-        if (args.length != 2) {
+        try {
+                if (args.length != 2) {
+                throw AppException.badArgs(
+                        "Usage: SequenceExperiments "
+                                + "<sequences> <output-csv>");
+                }
 
-            System.err.println(
-                    "Usage: SequenceExperiments "
-                            + "<sequences> <output-csv>"
-            );
+                Path sequenceFile = Path.of(args[0]);
+                Path outputFile = Path.of(args[1]);
 
-            System.exit(1);
+                List<int[]> sequences =
+                        SequenceFiles.readSequences(sequenceFile);
+
+                SequenceExperiments experiments =
+                        new SequenceExperiments();
+
+                System.out.println(
+                        "Starting parameter sweep.");
+
+                System.out.println(
+                        "Users: " + sequences.size());
+
+                List<ExperimentResult> results =
+                        experiments.runSweep(sequences);
+
+                experiments.writeResults(
+                        outputFile,
+                        results,
+                        sequences.size()
+                );
+
+                System.out.println(
+                        "Parameter sweep completed.");
+
+                System.out.println(
+                        "Configurations: " + results.size());
+
+                System.out.println(
+                        "Output: " + outputFile);
+
+        } catch (AppException e) {
+
+                System.err.println(e.getMessage());
+                System.exit(e.exitCode().code);
+
+        } catch (Exception e) {
+
+                System.err.println(
+                        "Parameter sweep failed: " + e.getMessage());
+
+                System.exit(ExitCode.RUNTIME_ERROR.code);
         }
-
-        Path sequenceFile = Path.of(args[0]);
-        Path outputFile = Path.of(args[1]);
-
-        List<int[]> sequences =
-                SequenceFiles.readSequences(sequenceFile);
-
-        SequenceExperiments experiments =
-                new SequenceExperiments();
-
-        System.out.println(
-                "Starting parameter sweep.");
-
-        System.out.println(
-                "Users: " + sequences.size());
-
-        List<ExperimentResult> results =
-                experiments.runSweep(sequences);
-
-        experiments.writeResults(
-                outputFile,
-                results,
-                sequences.size()
-        );
-
-        System.out.println(
-                "Parameter sweep completed.");
-
-        System.out.println(
-                "Configurations: " + results.size());
-
-        System.out.println(
-                "Output: " + outputFile);
     }
 }
